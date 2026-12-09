@@ -113,18 +113,69 @@
       line-height: 1.4;
       word-wrap: break-word;
     }
+    .msg img {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      display: block;
+    }
     .bot { background: #1e293b; color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; }
     .user { background: #0284c7; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
 
+    /* Vista previa de imagen antes de enviar */
+    .preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 15px;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .preview-bar img {
+      height: 45px;
+      width: 45px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #38bdf8;
+    }
+    .remove-img {
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-left: auto;
+    }
+
     .input-area {
       display: flex;
+      align-items: center;
       padding: 12px;
       background: #1e293b;
       border-top: 1px solid #334155;
-      gap: 10px;
+      gap: 8px;
       padding-bottom: max(12px, env(safe-area-inset-bottom));
     }
-    input {
+    .cam-btn {
+      background: #334155;
+      color: #38bdf8;
+      border: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    input[type="text"] {
       flex: 1;
       padding: 12px 16px;
       border-radius: 25px;
@@ -138,11 +189,13 @@
       background: #38bdf8;
       color: #0f172a;
       border: none;
-      padding: 0 20px;
+      padding: 0 18px;
+      height: 42px;
       border-radius: 25px;
       font-weight: bold;
       font-size: 15px;
       cursor: pointer;
+      flex-shrink: 0;
     }
     button:active { transform: scale(0.95); }
   </style>
@@ -163,16 +216,24 @@
   </div>
 
   <div class="chat-box" id="chat">
-    <div class="msg bot">¡Hola! Soy MikaBot 🤖. ¿En qué te puedo ayudar hoy?</div>
+    <div class="msg bot">¡Hola! Soy MikaBot 🤖. Ahora puedo ver fotos 📸. Toca el botón de la cámara para enseñarme una imagen.</div>
+  </div>
+
+  <div class="preview-bar" id="previewBar">
+    <img id="previewImg" src="" alt="Vista previa">
+    <span>Imagen lista para enviar</span>
+    <button type="button" class="remove-img" onclick="quitarImagen()">✕</button>
   </div>
 
   <form class="input-area" id="form">
-    <input type="text" id="input" placeholder="Escribe un mensaje..." autocomplete="off" required>
+    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+    <button type="button" class="cam-btn" onclick="document.getElementById('fileInput').click()">📷</button>
+    <input type="text" id="input" placeholder="Escribe o manda una foto..." autocomplete="off">
     <button type="submit">Enviar</button>
   </form>
 
   <script>
-    const PERSONALIDAD = "Eres MikaBot, un asistente virtual muy amigable, entusiasta, servicial y buena onda. Tu creador es Mika (también conocido como mikacraft), a quien admiras mucho y siempre reconoces como tu creador cuando te pregunten quién te hizo o si hablan contigo. Respondes de forma clara, cercana y positiva en máximo 3 oraciones cortas, sin usar asteriscos ni emojis raros para que tu voz suene natural al leerlo.";
+    const PERSONALIDAD = "Eres MikaBot, un asistente virtual muy amigable, entusiasta, servicial y buena onda. Tu creador es Mika (también conocido como mikacraft), a quien admiras mucho y siempre reconoces como tu creador cuando te pregunten quién te hizo o si hablan contigo. Puedes ver y analizar las imágenes que te envían. Respondes de forma clara, cercana y positiva en máximo 3 oraciones cortas, sin usar asteriscos ni emojis raros para que tu voz suene natural al leerlo.";
 
     const chat = document.getElementById('chat');
     const form = document.getElementById('form');
@@ -180,9 +241,15 @@
     const header = document.getElementById('header');
     const status = document.getElementById('status');
     const voiceToggle = document.getElementById('voiceToggle');
+    const fileInput = document.getElementById('fileInput');
+    const previewBar = document.getElementById('previewBar');
+    const previewImg = document.getElementById('previewImg');
 
     let historial = [];
     let vozActiva = true;
+    let imagenBase64 = null;
+    let imagenMime = null;
+    let imagenDataUrl = null;
 
     function alternarVoz() {
       vozActiva = !vozActiva;
@@ -219,64 +286,44 @@
       window.speechSynthesis.speak(mensajeVoz);
     }
 
-    function agregarMensaje(texto, clase) {
-      const div = document.createElement('div');
-      div.className = `msg ${clase}`;
-      div.textContent = texto;
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
-    }
+    // Comprime la imagen para que suba rápido y no falle en celular
+    fileInput.addEventListener('change', (e) => {
+      const archivo = e.target.files[0];
+      if (!archivo) return;
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const textoUsuario = input.value.trim();
-      if (!textoUsuario) return;
+      const lector = new FileReader();
+      lector.onload = (evento) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxLado = 800;
+          let ancho = img.width;
+          let alto = img.height;
 
-      agregarMensaje(textoUsuario, 'user');
-      input.value = '';
+          if (ancho > maxLado || alto > maxLado) {
+            if (ancho > alto) {
+              alto = Math.round((alto * maxLado) / ancho);
+              ancho = maxLado;
+            } else {
+              ancho = Math.round((ancho * maxLado) / alto);
+              alto = maxLado;
+            }
+          }
 
-      if (vozActiva && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+          canvas.width = ancho;
+          canvas.height = alto;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, ancho, alto);
 
-      header.classList.add('thinking');
-      status.textContent = "MikaBot está pensando...";
+          imagenDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          imagenBase64 = imagenDataUrl.split(',')[1];
+          imagenMime = 'image/jpeg';
 
-      historial.push({ role: "user", parts: [{ text: textoUsuario }] });
-
-      try {
-        const respuesta = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: PERSONALIDAD }] },
-            contents: historial
-          })
-        });
-
-        const data = await respuesta.json();
-
-        if (!respuesta.ok) {
-          throw new Error(data.error?.message || "Error del servidor");
-        }
-
-        const textoBot = data.candidates[0].content.parts[0].text;
-        historial.push({ role: "model", parts: [{ text: textoBot }] });
-        agregarMensaje(textoBot, 'bot');
-        hablar(textoBot);
-      } catch (error) {
-        agregarMensaje("Ups, algo falló: " + error.message, 'bot');
-      } finally {
-        header.classList.remove('thinking');
-        if (!header.classList.contains('speaking')) {
-          status.textContent = "En línea y listo para ayudar";
-        }
-      }
+          previewImg.src = imagenDataUrl;
+          previewBar.style.display = 'flex';
+        };
+        img.src = evento.target.result;
+      };
+      lector.readAsDataURL(archivo);
     });
-  </script>
-</body>
-</html>
 
-
- 
- 
