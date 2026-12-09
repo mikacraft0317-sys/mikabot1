@@ -163,7 +163,7 @@
   </div>
 
   <div class="chat-box" id="chat">
-    <div class="msg bot">¡Hola! Soy MikaBot 🤖. ¿En qué te puedo ayudar hoy?</div>
+    <div class="msg bot">¡Hola! Soy MikaBot 🤖. Ahora puedo buscar en Google en tiempo real. ¿Qué quieres saber hoy?</div>
   </div>
 
   <form class="input-area" id="form">
@@ -172,7 +172,7 @@
   </form>
 
   <script>
-   const PERSONALIDAD = "Eres MikaBot, un asistente virtual muy amigable, entusiasta, servicial y buena onda. Tu creador es Mika (también conocido como mikacraft), a quien admiras mucho y siempre reconoces como tu creador cuando te pregunten quién te hizo o si hablan contigo. Respondes de forma clara, cercana y positiva en máximo 3 oraciones cortas, sin usar asteriscos ni emojis raros para que tu voz suene natural al leerlo.";
+    const PERSONALIDAD = "Eres MikaBot, un asistente virtual muy amigable, entusiasta, servicial y buena onda. Tu creador es Mika (también conocido como mikacraft), a quien admiras mucho y siempre reconoces como tu creador cuando te pregunten quién te hizo o si hablan contigo. Tienes acceso a Google Search para buscar información actual en tiempo real. Respondes de forma clara, cercana y positiva en máximo 3 oraciones cortas, sin usar asteriscos ni emojis raros para que tu voz suene natural al leerlo.";
 
     const chat = document.getElementById('chat');
     const form = document.getElementById('form');
@@ -240,7 +240,7 @@
       }
 
       header.classList.add('thinking');
-      status.textContent = "MikaBot está pensando...";
+      status.textContent = "MikaBot está buscando y pensando...";
 
       historial.push({ role: "user", parts: [{ text: textoUsuario }] });
 
@@ -250,7 +250,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: PERSONALIDAD }] },
-            contents: historial
+            contents: historial,
+            tools: [{ googleSearch: {} }]
           })
         });
 
@@ -276,7 +277,3 @@
   </script>
 </body>
 </html>
-
-   
-
-      
