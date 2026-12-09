@@ -68,7 +68,6 @@
       border-radius: 0 0 15px 15px;
       transition: all 0.15s;
     }
-    /* Animación cuando MikaBot piensa */
     .thinking .robot-face {
       border-color: #34d399;
       box-shadow: 0 0 20px rgba(52, 211, 153, 0.5);
@@ -81,7 +80,6 @@
       height: 12px;
       border-radius: 50%;
     }
-    /* Animación cuando MikaBot habla */
     .speaking .mouth {
       border-bottom: none;
       background: #38bdf8;
@@ -260,7 +258,6 @@
       agregarMensaje(textoUsuario, 'user');
       input.value = '';
 
-      // Desbloquea el audio en Safari desde el toque del usuario
       if (vozActiva && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
@@ -270,11 +267,12 @@
 
       historial.push({ role: "user", parts: [{ text: textoUsuario }] });
 
-      const base = "https://googleapis.com";
-      const modelo = "gemini-3.5-flash-lite:generateContent";
+      const dominio = ["generativelanguage", "googleapis", "com"].join(".");
+      const ruta = ["v1beta", "models", "gemini-3.5-flash-lite:generateContent"].join("/");
+      const urlCompleta = "https://" + dominio + "/" + ruta;
 
       try {
-        const respuesta = await fetch(base + modelo, {
+        const respuesta = await fetch(urlCompleta, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
