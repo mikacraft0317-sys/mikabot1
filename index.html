@@ -25,33 +25,35 @@
       box-shadow: 0 4px 15px rgba(0,0,0,0.3);
       position: relative;
     }
-    .key-btn {
+    .top-btn {
       position: absolute;
-      top: 14px;
-      right: 14px;
+      top: 15px;
       background: #334155;
       color: #e2e8f0;
-      border: 1px solid #475569;
+      border: none;
       padding: 6px 12px;
-      border-radius: 14px;
+      border-radius: 12px;
       font-size: 12px;
       cursor: pointer;
     }
+    .voice-btn { left: 15px; }
+    .key-btn { right: 15px; }
+
     .robot-face {
-      width: 96px;
-      height: 74px;
+      width: 90px;
+      height: 70px;
       background: #020617;
       border: 3px solid #38bdf8;
-      border-radius: 22px;
-      margin: 0 auto 8px;
+      border-radius: 20px;
+      margin: 0 auto 10px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
       transition: all 0.3s ease;
     }
-    .eyes { display: flex; gap: 22px; margin-bottom: 6px; }
+    .eyes { display: flex; gap: 20px; margin-bottom: 8px; }
     .eye {
       width: 14px;
       height: 18px;
@@ -61,34 +63,44 @@
     }
     .mouth {
       width: 24px;
-      height: 10px;
+      height: 8px;
       border-bottom: 3px solid #38bdf8;
-      border-radius: 0 0 14px 14px;
-      transition: all 0.2s;
+      border-radius: 0 0 15px 15px;
+      transition: all 0.15s;
     }
+    /* Animación cuando MikaBot piensa */
     .thinking .robot-face {
-      border-color: #a855f7;
-      box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+      border-color: #34d399;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.5);
     }
-    .thinking .eye { background: #a855f7; height: 8px; animation: none; }
+    .thinking .eye { background: #34d399; height: 6px; animation: none; }
     .thinking .mouth {
-      border: none;
-      background: #a855f7;
+      border-bottom: none;
+      background: #34d399;
       width: 12px;
       height: 12px;
       border-radius: 50%;
+    }
+    /* Animación cuando MikaBot habla */
+    .speaking .mouth {
+      border-bottom: none;
+      background: #38bdf8;
+      width: 20px;
+      height: 14px;
+      border-radius: 50%;
+      animation: talk 0.25s infinite alternate;
+    }
+    @keyframes talk {
+      0% { transform: scaleY(0.4); }
+      100% { transform: scaleY(1.2); }
     }
     @keyframes blink {
       0%, 96%, 100% { transform: scaleY(1); }
       98% { transform: scaleY(0.1); }
     }
-    .bot-name {
-      font-size: 17px;
-      font-weight: 700;
-      color: #f8fafc;
-      margin-bottom: 2px;
-    }
+    .bot-name { font-weight: bold; font-size: 16px; color: #f8fafc; margin-bottom: 2px; }
     .status { font-size: 12px; color: #38bdf8; }
+
     .chat-box {
       flex: 1;
       padding: 15px;
@@ -105,8 +117,9 @@
       line-height: 1.4;
       word-wrap: break-word;
     }
-    .bot { background: #1e293b; color: #f1f5f9; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .bot { background: #1e293b; color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; }
     .user { background: #0284c7; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+
     .input-area {
       display: flex;
       padding: 12px;
@@ -125,7 +138,7 @@
       font-size: 16px;
       outline: none;
     }
-    .send-btn {
+    button[type="submit"] {
       background: #38bdf8;
       color: #0f172a;
       border: none;
@@ -135,13 +148,14 @@
       font-size: 15px;
       cursor: pointer;
     }
-    .send-btn:active { transform: scale(0.95); }
+    button:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
 
   <div class="robot-header" id="header">
-    <button class="key-btn" id="keyBtn" type="button">Clave API</button>
+    <button class="top-btn voice-btn" id="voiceToggle" onclick="alternarVoz()">🔊 Voz: ON</button>
+    <button class="top-btn key-btn" onclick="pedirClave()">Clave API</button>
     <div class="robot-face">
       <div class="eyes">
         <div class="eye"></div>
@@ -154,39 +168,75 @@
   </div>
 
   <div class="chat-box" id="chat">
-    <div class="msg bot">¡Hola! Soy MikaBot. ¿En qué te puedo ayudar hoy?</div>
+    <div class="msg bot">¡Hola! Soy MikaBot 🤖. Ahora ya tengo voz. ¿En qué te puedo ayudar hoy?</div>
   </div>
 
   <form class="input-area" id="form">
     <input type="text" id="input" placeholder="Escribe un mensaje..." autocomplete="off" required>
-    <button class="send-btn" type="submit">Enviar</button>
+    <button type="submit">Enviar</button>
   </form>
 
   <script>
-    const PERSONALIDAD = "Eres MikaBot, un robot virtual amigable, buena onda, entusiasta y muy servicial. Respondes de forma clara, cercana y positiva (en 2 o 3 oraciones), siempre con ganas de ayudar al usuario.";
-
-    let apiKey = localStorage.getItem("mikabot_api_key") || localStorage.getItem("gemini_api_key") || "";
-
-    function pedirClave(forzar = false) {
-      if (!apiKey || forzar) {
-        const nueva = prompt("Pega tu clave API de Google AI Studio (empieza con AQ.):", apiKey);
-        if (nueva && nueva.trim()) {
-          apiKey = nueva.trim();
-          localStorage.setItem("mikabot_api_key", apiKey);
-        }
-      }
-    }
-
-    document.getElementById("keyBtn").addEventListener("click", () => pedirClave(true));
-    window.addEventListener("load", () => pedirClave(false));
+    const PERSONALIDAD = "Eres MikaBot, un asistente virtual muy amigable, entusiasta, servicial y buena onda. Respondes de forma clara, cercana y positiva en máximo 3 oraciones cortas, sin usar asteriscos ni emojis raros para que tu voz suene natural al leerlo.";
 
     const chat = document.getElementById('chat');
     const form = document.getElementById('form');
     const input = document.getElementById('input');
     const header = document.getElementById('header');
     const status = document.getElementById('status');
+    const voiceToggle = document.getElementById('voiceToggle');
 
     let historial = [];
+    let vozActiva = true;
+
+    function alternarVoz() {
+      vozActiva = !vozActiva;
+      voiceToggle.textContent = vozActiva ? "🔊 Voz: ON" : "🔇 Voz: OFF";
+      if (!vozActiva && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        header.classList.remove('speaking');
+      }
+    }
+
+    function hablar(texto) {
+      if (!vozActiva || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+
+      const limpio = texto.replace(/[*#_`~]/g, '');
+      const mensajeVoz = new SpeechSynthesisUtterance(limpio);
+      mensajeVoz.lang = 'es-ES';
+      mensajeVoz.rate = 1.05;
+      mensajeVoz.pitch = 1.1;
+
+      mensajeVoz.onstart = () => {
+        header.classList.add('speaking');
+        status.textContent = "MikaBot está hablando...";
+      };
+      mensajeVoz.onend = () => {
+        header.classList.remove('speaking');
+        status.textContent = "En línea y listo para ayudar";
+      };
+      mensajeVoz.onerror = () => {
+        header.classList.remove('speaking');
+        status.textContent = "En línea y listo para ayudar";
+      };
+
+      window.speechSynthesis.speak(mensajeVoz);
+    }
+
+    function pedirClave() {
+      const actual = localStorage.getItem('mikabot_api_key') || '';
+      const nueva = prompt("Pega aquí tu clave API de Google AI Studio (empieza con AQ.):", actual);
+      if (nueva && nueva.trim()) {
+        localStorage.setItem('mikabot_api_key', nueva.trim());
+      }
+    }
+
+    window.addEventListener('load', () => {
+      if (!localStorage.getItem('mikabot_api_key')) {
+        pedirClave();
+      }
+    });
 
     function agregarMensaje(texto, clase) {
       const div = document.createElement('div');
@@ -198,9 +248,10 @@
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const apiKey = localStorage.getItem('mikabot_api_key');
       if (!apiKey) {
-        pedirClave(true);
-        if (!apiKey) return;
+        pedirClave();
+        return;
       }
 
       const textoUsuario = input.value.trim();
@@ -209,15 +260,23 @@
       agregarMensaje(textoUsuario, 'user');
       input.value = '';
 
+      // Desbloquea el audio en Safari desde el toque del usuario
+      if (vozActiva && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
       header.classList.add('thinking');
       status.textContent = "MikaBot está pensando...";
 
       historial.push({ role: "user", parts: [{ text: textoUsuario }] });
 
+      const base = "https://googleapis.com";
+      const modelo = "gemini-3.5-flash-lite:generateContent";
+
       try {
-        const respuesta = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
+        const respuesta = await fetch(base + modelo, {
           method: "POST",
-          headers: { 
+          headers: {
             "Content-Type": "application/json",
             "x-goog-api-key": apiKey
           },
@@ -230,17 +289,20 @@
         const data = await respuesta.json();
 
         if (!respuesta.ok) {
-          throw new Error(data.error?.message || "Error desconocido de Google");
+          throw new Error(data.error?.message || "Error de conexión con Google");
         }
 
         const textoBot = data.candidates[0].content.parts[0].text;
         historial.push({ role: "model", parts: [{ text: textoBot }] });
         agregarMensaje(textoBot, 'bot');
+        hablar(textoBot);
       } catch (error) {
         agregarMensaje("Ups, algo falló: " + error.message, 'bot');
       } finally {
         header.classList.remove('thinking');
-        status.textContent = "En línea y listo para ayudar";
+        if (!header.classList.contains('speaking')) {
+          status.textContent = "En línea y listo para ayudar";
+        }
       }
     });
   </script>
