@@ -122,7 +122,6 @@
     .bot { background: #1e293b; color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; }
     .user { background: #0284c7; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
 
-    /* Vista previa de imagen antes de enviar */
     .preview-bar {
       display: none;
       align-items: center;
@@ -286,7 +285,6 @@
       window.speechSynthesis.speak(mensajeVoz);
     }
 
-    // Comprime la imagen para que suba rápido y no falle en celular
     fileInput.addEventListener('change', (e) => {
       const archivo = e.target.files[0];
       if (!archivo) return;
@@ -327,3 +325,7 @@
       lector.readAsDataURL(archivo);
     });
 
+    function quitarImagen() {
+      imagenBase64 = null;
+      imagenMime = null;
+      imagenDataUrl = null;
