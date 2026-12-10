@@ -46,8 +46,8 @@
     .note-card-header { display: flex; justify-content: space-between; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
     .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 150; }
     .overlay.active { display: block; }
-    .main { flex: 1; display: flex; flex-direction: column; height: 100dvh; }
-    .header { background: #1e293b; padding: 20px 15px 12px; text-align: center; border-bottom: 1px solid #334155; position: relative; }
+    .main { flex: 1; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+    .header { background: #1e293b; padding: 20px 15px 12px; text-align: center; border-bottom: 1px solid #334155; position: relative; flex-shrink: 0; }
     .menu-btn { position: absolute; top: 12px; left: 12px; background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 10px; cursor: pointer; display: none; }
     .face { width: 85px; height: 65px; background: #020617; border: 3px solid var(--accent); border-radius: 18px; margin: 0 auto 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; transition: all 0.3s ease; }
     .eyes { display: flex; gap: 18px; margin-bottom: 8px; }
@@ -74,10 +74,10 @@
     .msg img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
     .bot { background: #1e293b; align-self: flex-start; }
     .user { background: var(--accent); color: #0f172a; font-weight: 500; align-self: flex-end; }
-    .img-preview-bar { display: none; padding: 8px 15px; background: #1e293b; border-top: 1px solid #334155; align-items: center; gap: 10px; }
+    .img-preview-bar { display: none; padding: 8px 15px; background: #1e293b; border-top: 1px solid #334155; align-items: center; gap: 10px; flex-shrink: 0; }
     .img-preview-bar.active { display: flex; }
     .img-preview-bar img { height: 52px; border-radius: 8px; border: 1px solid var(--accent); }
-    .input-area { display: flex; padding: 10px; background: #1e293b; border-top: 1px solid #334155; gap: 8px; align-items: center; }
+    .input-area { display: flex; padding: 10px; background: #1e293b; border-top: 1px solid #334155; gap: 8px; align-items: center; flex-shrink: 0; }
     .attach-btn { background: #334155; color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 22px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .attach-btn:hover { background: var(--accent); color: #0f172a; }
     input[type="text"]#userInput { flex: 1; padding: 10px 14px; border-radius: 20px; border: none; background: #0f172a; color: #fff; font-size: 16px; outline: none; }
@@ -148,10 +148,9 @@
         <button class="close-modal" onclick="cerrarModales()">✕</button>
       </div>
       <ul class="update-list">
-        <li><b>v2.8:</b> ¡Nuevas emociones en la carita! Se sorprende al subir fotos 😮 y se duerme si pasa 1 minuto sin actividad 😴.</li>
+        <li><b>v2.8:</b> ¡Modo Programador con botón <b>Copiar</b> 💻, reconoce a <b>Mika</b> como su creador y nuevas emociones (sorpresa 😮 y sueño 😴)!</li>
         <li><b>v2.7:</b> Identidad <b>Mika</b> en el menú, selector de 3 voces en Configuración y escudo de seguridad 🛡️🎙️.</li>
         <li><b>v2.5:</b> Subida de fotos con botón <b>+</b> para que MikaBot vea imágenes 📸.</li>
-        <li><b>v2.4:</b> Sección <b>Mi Cuaderno</b> y buscador de chats en el menú.</li>
       </ul>
     </div>
   </div>
@@ -378,7 +377,9 @@
       utterance.pitch = perfil.pitch;
       utterance.rate = perfil.rate;
       utterance.onend = () => {
-        ponerEmocion('', 'En línea');
+        if (header.classList.contains('speaking')) {
+          ponerEmocion('', 'En línea');
+        }
         reiniciarTemporizadorSueno();
       };
       window.speechSynthesis.speak(utterance);
@@ -394,7 +395,7 @@
       const nuevo = {
         id: Date.now(),
         titulo: 'Nuevo Chat',
-        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI v2.8. ¡Ahora tengo nuevas expresiones en mi carita!' }]
+        mensajes: [{ rol: 'bot', texto: '¡Qué onda, Mika! 🤖⚡ Soy MikaBot AI v2.8. ¡Listo para chatear, ver fotos o programar código contigo!' }]
       };
       chats.unshift(nuevo);
       guardarChats();
@@ -511,19 +512,6 @@
         const titleSpan = document.createElement('span');
         titleSpan.className = 'chat-title';
         titleSpan.textContent = chat.titulo;
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'del-btn';
-        delBtn.textContent = '✕';
-        delBtn.onclick = (e) => borrarChat(e, chat.id);
-
-        item.appendChild(titleSpan);
-        item.appendChild(delBtn);
-        chatList.appendChild(item);
-      });
-    }
-
     let imagenBase64 = null;
     let imagenMime = null;
 
@@ -579,11 +567,46 @@
     function agregarBurbuja(texto, rol, imgUrl = null) {
       const div = document.createElement('div');
       div.className = 'msg ' + rol;
+
       if (texto) {
-        const span = document.createElement('span');
-        span.textContent = texto;
-        div.appendChild(span);
+        const partes = texto.split(/(```[\s\S]*?```)/g);
+        partes.forEach(parte => {
+          if (parte.startsWith('```') && parte.endsWith('```')) {
+            const codigoLimpio = parte.replace(/^```[a-zA-Z]*\n?/, '').replace(/```\$/, '');
+            const wrapper = document.createElement('div');
+            wrapper.style.cssText = 'background:#020617; border:1px solid #334155; border-radius:10px; margin:8px 0; overflow:hidden;';
+
+            const topBar = document.createElement('div');
+            topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:5px 10px; font-size:11px; color:#94a3b8; border-bottom:1px solid #334155;';
+            topBar.innerHTML = '<span>💻 Código generado</span>';
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.textContent = '📋 Copiar';
+            copyBtn.style.cssText = 'background:var(--accent); color:#0f172a; border:none; padding:3px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;';
+            copyBtn.onclick = () => {
+              navigator.clipboard.writeText(codigoLimpio);
+              copyBtn.textContent = '✅ ¡Copiado!';
+              setTimeout(() => { copyBtn.textContent = '📋 Copiar'; }, 2000);
+            };
+
+            topBar.appendChild(copyBtn);
+
+            const pre = document.createElement('pre');
+            pre.style.cssText = 'padding:10px; overflow-x:auto; font-family:monospace; font-size:12px; color:#38bdf8; margin:0; white-space:pre;';
+            pre.textContent = codigoLimpio;
+
+            wrapper.appendChild(topBar);
+            wrapper.appendChild(pre);
+            div.appendChild(wrapper);
+          } else if (parte.trim()) {
+            const span = document.createElement('span');
+            span.textContent = parte;
+            div.appendChild(span);
+          }
+        });
       }
+
       if (imgUrl && imgUrl.startsWith('data:image/')) {
         const img = document.createElement('img');
         img.src = imgUrl;
@@ -651,10 +674,10 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{ text: 'Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano. Si te envían una foto, obsérvala con detalle y coméntala con humor de robot. Usa emojis reales (🤖, ⚡, 😂, 🤯), pero NUNCA escribas el nombre de los emojis con palabras ni uses asteriscos.' }]
+              parts: [{ text: 'Eres MikaBot, un robot súper buena onda, amigable, divertido y experto en programación. Tu creador se llama Mika y siempre lo reconoces con orgullo cuando te preguntan quién te creó o hablas con él. Hablas en español casual y cercano. Si te piden crear código, páginas web, juegos o scripts, escribe el código completo y limpio dentro de bloques ```html, ```javascript o ```python, y explícalo fácil. Si te envían una foto, obsérvala con detalle y coméntala con humor de robot. Usa emojis reales (🤖, ⚡, 😂, 💻), pero NUNCA escribas el nombre de los emojis con palabras.' }]
             },
             contents: historial,
-            generationConfig: { maxOutputTokens: 1000, temperature: 0.9 }
+            generationConfig: { maxOutputTokens: 2048, temperature: 0.8 }
           })
         });
 
@@ -665,13 +688,13 @@
           agregarBurbuja('⚠️ Error: ' + msgError, 'bot');
           ponerEmocion('', 'En línea');
         } else {
-          let respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || '¡Mis circuitos se quedaron en blanco!';
-          respuesta = respuesta.replace(/\*/g, '');
+          const respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || '¡Mis circuitos se quedaron en blanco!';
+          const textoParaHablar = respuesta.replace(/```[\s\(\S\)]*?```/g, 'Aquí tienes el código listo para copiar.');
 
           ponerEmocion('speaking', 'Hablando...');
           agregarBurbuja(respuesta, 'bot');
           guardarMensajeEnHistorial(respuesta, 'bot');
-          hablarTexto(respuesta);
+          hablarTexto(textoParaHablar);
 
           setTimeout(() => {
             if (!window.speechSynthesis.speaking) {
@@ -694,4 +717,6 @@
   </script>
 </body>
 </html>
-       
+
+
+
