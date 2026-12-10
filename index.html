@@ -13,10 +13,99 @@
       background-color: #0f172a;
       color: #f8fafc;
       display: flex;
-      flex-direction: column;
       height: 100dvh;
       overflow: hidden;
     }
+
+    /* Menú Lateral de Conversaciones */
+    .sidebar {
+      width: 260px;
+      background: #020617;
+      border-right: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+      z-index: 200;
+      transition: transform 0.3s ease;
+    }
+    .new-chat-btn {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #1e293b;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+    }
+    .chat-item.active {
+      background: #334155;
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 500;
+    }
+    .chat-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      padding-right: 8px;
+    }
+    .delete-chat-btn {
+      background: none;
+      border: none;
+      color: #f87171;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .delete-chat-btn:hover { background: rgba(248, 113, 113, 0.15); }
+
+    /* Fondo oscuro al abrir menú en móvil */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 150;
+    }
+    .overlay.active { display: block; }
+
+    /* Contenedor Principal */
+    .main-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+      position: relative;
+    }
+
     .robot-header {
       background: #1e293b;
       padding: 25px 15px 15px;
@@ -25,10 +114,23 @@
       box-shadow: 0 4px 15px rgba(0,0,0,0.3);
       position: relative;
     }
-    .voice-btn {
+    .menu-btn {
       position: absolute;
       top: 15px;
       left: 15px;
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+    }
+    .voice-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
       background: #334155;
       color: #e2e8f0;
       border: none;
@@ -145,34 +247,58 @@
       cursor: pointer;
     }
     button:active { transform: scale(0.95); }
+
+    /* Responsive para celulares */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-btn { display: block; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="robot-header" id="header">
-    <button class="voice-btn" id="voiceToggle" onclick="alternarVoz()">🔊 Voz: ON</button>
-    <div class="robot-face">
-      <div class="eyes">
-        <div class="eye"></div>
-        <div class="eye"></div>
+  <div class="overlay" id="overlay" onclick="cerrarMenu()"></div>
+
+  <!-- Menú Lateral -->
+  <div class="sidebar" id="sidebar">
+    <button class="new-chat-btn" onclick="crearNuevoChat()">+ Nuevo Chat</button>
+    <div class="chat-list" id="chatList"></div>
+  </div>
+
+  <!-- Área Principal -->
+  <div class="main-container">
+    <div class="robot-header" id="header">
+      <button class="menu-btn" onclick="abrirMenu()">☰ Chats</button>
+      <button class="voice-btn" id="voiceToggle" onclick="alternarVoz()">🔊 Voz: ON</button>
+      <div class="robot-face">
+        <div class="eyes">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+        <div class="mouth"></div>
       </div>
-      <div class="mouth"></div>
+      <div class="bot-name">MikaBot</div>
+      <div class="status" id="status">En línea y listo para ayudar</div>
     </div>
-    <div class="bot-name">MikaBot</div>
-    <div class="status" id="status">En línea y listo para ayudar</div>
-  </div>
 
-  <div class="chat-box" id="chat">
-    <div class="msg bot">¡Hola! Soy MikaBot 🤖. ¿En qué te puedo ayudar hoy?</div>
-  </div>
+    <div class="chat-box" id="chat"></div>
 
-  <form class="input-area" id="form">
-    <input type="text" id="input" placeholder="Escribe un mensaje..." autocomplete="off" required>
-    <button type="submit">Enviar</button>
-  </form>
+    <form class="input-area" id="form">
+      <input type="text" id="input" placeholder="Escribe un mensaje..." autocomplete="off" required>
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
 
   <script>
     const PERSONALIDAD = "Eres MikaBot, un asistente virtual muy amigable, entusiasta, servicial y buena onda. Tu creador es Mika (también conocido como mikacraft), a quien admiras mucho y siempre reconoces como tu creador cuando te pregunten quién te hizo o si hablan contigo. Respondes de forma clara, cercana y positiva en máximo 3 oraciones cortas, sin usar asteriscos ni emojis raros para que tu voz suene natural al leerlo.";
+    const SALUDO_INICIAL = "¡Hola! Soy MikaBot 🤖. ¿En qué te puedo ayudar hoy?";
 
     const chat = document.getElementById('chat');
     const form = document.getElementById('form');
@@ -180,99 +306,50 @@
     const header = document.getElementById('header');
     const status = document.getElementById('status');
     const voiceToggle = document.getElementById('voiceToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const chatList = document.getElementById('chatList');
 
-    let historial = [];
+    let conversaciones = JSON.parse(localStorage.getItem('mikabot_conversaciones')) || {};
+    let chatActualId = null;
     let vozActiva = true;
 
-    function alternarVoz() {
-      vozActiva = !vozActiva;
-      voiceToggle.textContent = vozActiva ? "🔊 Voz: ON" : "🔇 Voz: OFF";
-      if (!vozActiva && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        header.classList.remove('speaking');
-      }
+    // Funciones del menú móvil
+    function abrirMenu() {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+    }
+    function cerrarMenu() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
     }
 
-    function hablar(texto) {
-      if (!vozActiva || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-
-      const limpio = texto.replace(/[*#_`~]/g, '');
-      const mensajeVoz = new SpeechSynthesisUtterance(limpio);
-      mensajeVoz.lang = 'es-ES';
-      mensajeVoz.rate = 1.05;
-      mensajeVoz.pitch = 1.1;
-
-      mensajeVoz.onstart = () => {
-        header.classList.add('speaking');
-        status.textContent = "MikaBot está hablando...";
-      };
-      mensajeVoz.onend = () => {
-        header.classList.remove('speaking');
-        status.textContent = "En línea y listo para ayudar";
-      };
-      mensajeVoz.onerror = () => {
-        header.classList.remove('speaking');
-        status.textContent = "En línea y listo para ayudar";
-      };
-
-      window.speechSynthesis.speak(mensajeVoz);
+    // Guardar en localStorage
+    function guardarEnMemoria() {
+      localStorage.setItem('mikabot_conversaciones', JSON.stringify(conversaciones));
+      dibujarListaChats();
     }
 
-    function agregarMensaje(texto, clase) {
-      const div = document.createElement('div');
-      div.className = `msg ${clase}`;
-      div.textContent = texto;
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
+    // Crear nueva conversación
+    function crearNuevoChat() {
+      const id = 'chat_' + Date.now();
+      conversaciones[id] = {
+        titulo: 'Nueva conversación',
+        historial: []
+      };
+      chatActualId = id;
+      guardarEnMemoria();
+      cargarChatEnPantalla();
+      cerrarMenu();
     }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const textoUsuario = input.value.trim();
-      if (!textoUsuario) return;
+    // Dibujar lista lateral
+    function dibujarListaChats() {
+      chatList.innerHTML = '';
+      const ids = Object.keys(conversaciones).reverse();
 
-      agregarMensaje(textoUsuario, 'user');
-      input.value = '';
+      ids.forEach(id => {
+        const item = document.createElement('div');
+        item.className = `chat-item ${id === chatActualId ? 'active' : ''}`;
 
-      if (vozActiva && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-
-      header.classList.add('thinking');
-      status.textContent = "MikaBot está pensando...";
-
-      historial.push({ role: "user", parts: [{ text: textoUsuario }] });
-
-      try {
-        const respuesta = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: PERSONALIDAD }] },
-            contents: historial
-          })
-        });
-
-        const data = await respuesta.json();
-
-        if (!respuesta.ok) {
-          throw new Error(data.error?.message || "Error del servidor");
-        }
-
-        const textoBot = data.candidates.at(0).content.parts.at(0).text;
-        historial.push({ role: "model", parts: [{ text: textoBot }] });
-        agregarMensaje(textoBot, 'bot');
-        hablar(textoBot);
-      } catch (error) {
-        agregarMensaje("Ups, algo falló: " + error.message, 'bot');
-      } finally {
-        header.classList.remove('thinking');
-        if (!header.classList.contains('speaking')) {
-          status.textContent = "En línea y listo para ayudar";
-        }
-      }
-    });
-  </script>
-</body>
-</html>
+        const titulo = document.createElement('span');
