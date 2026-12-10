@@ -37,12 +37,13 @@
     .eyes { display: flex; gap: 18px; margin-bottom: 8px; }
     .eye { width: 13px; height: 17px; background: var(--accent); border-radius: 50%; animation: blink 4s infinite; }
     .mouth { width: 22px; height: 7px; border-bottom: 3px solid var(--accent); border-radius: 0 0 12px 12px; }
-    .thinking .face { border-color: #34d399; }
+        .thinking .face { border-color: #34d399; }
     .thinking .eye { background: #34d399; height: 6px; animation: none; }
     .thinking .mouth { border: none; background: #34d399; width: 11px; height: 11px; border-radius: 50%; }
     .speaking .mouth { border: none; background: var(--accent); width: 18px; height: 13px; border-radius: 50%; animation: talk 0.25s infinite alternate; }
     @keyframes talk { 0% { transform: scaleY(0.4); } 100% { transform: scaleY(1.2); } }
     @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
+
     .status { font-size: 12px; color: var(--accent); margin-top: 2px; }
     .chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
@@ -247,7 +248,7 @@
       nuevoChat();
     }
 
-       function renderizarListaChats() {
+        function renderizarListaChats() {
       chatList.innerHTML = '';
       chats.forEach(chat => {
         const item = document.createElement('div');
@@ -283,11 +284,14 @@
           i++;
           if (i >= textoCompleto.length) {
             clearInterval(intervalo);
-            header.classList.remove('speaking');
-            statusText.textContent = 'En línea';
+            // Si no está hablando con voz o ya terminó la voz, cierra la boca
+            if (!vozActiva || !window.speechSynthesis.speaking) {
+              header.classList.remove('speaking');
+              statusText.textContent = 'En línea';
+            }
             resolve();
           }
-        }, 20);
+        }, 22);
       });
     }
 
@@ -316,7 +320,6 @@
       const burbujaBot = agregarBurbuja('', 'bot');
 
       try {
-        // Formato oficial que espera Google Gemini
         const contenidosGemini = chat.mensajes.map(m => ({
           role: m.rol === 'user' ? 'user' : 'model',
           parts: [{ text: m.texto }]
@@ -327,12 +330,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{ text: "Eres MikaBot, un asistente virtual con forma de robot amigable, un poco sarcástico y divertido. Responde en español de forma clara y completa." }]
+              parts: [{ text: "Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano (usas expresiones amigables como '¡Qué onda, campeón!', '¡De una!', 'cotorrear', o bromas ligeras de robot como 'mis circuitos están al 100%'). Nunca seas frío ni robótico: sé entusiasta, cálido y responde siempre de forma completa y útil." }]
             },
             contents: contenidosGemini,
             generationConfig: {
               maxOutputTokens: 1000,
-              temperature: 0.8
+              temperature: 0.9
             }
           })
         });
@@ -342,16 +345,30 @@
           throw new Error(data.error.message || JSON.stringify(data.error));
         }
 
-        const respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || data.reply || 'No recibí texto de Gemini.';
+        const respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || data.reply || '¡Ay! Se me cruzaron los cables y no recibí texto.';
 
-        hablar(respuesta);
+        // Sincronizar voz con la animación de la boca
+        if (vozActiva && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const limpio = respuesta.replace(/[*#_`~]/g, '');
+          const utterance = new SpeechSynthesisUtterance(limpio);
+          utterance.lang = 'es-ES';
+          utterance.pitch = 1.15;
+          utterance.rate = 1.05;
+          utterance.onend = () => {
+            header.classList.remove('speaking');
+            statusText.textContent = 'En línea';
+          };
+          window.speechSynthesis.speak(utterance);
+        }
+
         await escribirProgresivo(burbujaBot, respuesta);
         chat.mensajes.push({ rol: 'bot', texto: respuesta });
         guardarChats();
       } catch (err) {
         header.classList.remove('thinking', 'speaking');
         statusText.textContent = 'En línea';
-        burbujaBot.textContent = '¡Ups! ' + err.message;
+        burbujaBot.textContent = '¡Ups! Me dio un corto circuito: ' + err.message;
       } finally {
         escribiendo = false;
         userInput.disabled = false;
