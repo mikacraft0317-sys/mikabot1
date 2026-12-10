@@ -395,7 +395,7 @@
       const nuevo = {
         id: Date.now(),
         titulo: 'Nuevo Chat',
-        mensajes: [{ rol: 'bot', texto: '¡Qué onda, Mika! 🤖⚡ Soy MikaBot AI v2.8. ¡Listo para chatear, ver fotos o programar código contigo!' }]
+        mensajes: [{ rol: 'bot', texto: '¡Qué onda, Mika! 🤖⚡ Soy MikaBot AI v2.8.creado por mika tambien conocido como {mikacraft}  ¡estoy Listo para chatear, ver fotos  contigo!' }]
       };
       chats.unshift(nuevo);
       guardarChats();
@@ -417,7 +417,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{ text: 'Eres MikaBot, un robot buena onda y experto en programación. Tu creador se llama Mika. Hablas en español casual. Si te piden código, ponlo dentro de bloques ```html o ```javascript. Usa emojis reales, nunca palabras.' }]
+              parts: [{ text: 'Eres MikaBot, un robot buena onda. Tu creador se llama Mika. Hablas en español casual. Usa emojis reales, nunca palabras.' }]
             },
             contents: historial,
             generationConfig: { maxOutputTokens: 2048, temperature: 0.8 }
