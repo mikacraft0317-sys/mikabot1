@@ -9,6 +9,11 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #0f172a; color: #f8fafc; display: flex; height: 100dvh; overflow: hidden; }
     .sidebar { width: 250px; background: #020617; border-right: 1px solid #334155; display: flex; flex-direction: column; padding: 12px; z-index: 200; transition: transform 0.3s; }
+    .brand-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 12px; margin-bottom: 10px; border-bottom: 1px solid #1e293b; }
+    .brand-info { display: flex; align-items: center; gap: 9px; }
+    .brand-icon { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: #0f172a; font-weight: bold; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+    .brand-name { font-size: 19px; font-weight: bold; letter-spacing: 0.5px; color: #f8fafc; }
+    .close-sidebar-btn { background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; display: none; }
     .new-btn { background: var(--accent); color: #0f172a; border: none; padding: 10px; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 8px; }
     .search-input { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 13px; margin-bottom: 10px; outline: none; }
     .notebook-section { border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b; padding: 8px 0; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
@@ -72,6 +77,7 @@
       .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
       .menu-btn { display: block; }
+      .close-sidebar-btn { display: block; }
     }
   </style>
 </head>
@@ -80,6 +86,15 @@
 
   <!-- Menú Lateral -->
   <div class="sidebar" id="sidebar">
+    <!-- Nombre de marca arriba a la izquierda -->
+    <div class="brand-bar">
+      <div class="brand-info">
+        <div class="brand-icon">🤖</div>
+        <span class="brand-name">Mika</span>
+      </div>
+      <button type="button" class="close-sidebar-btn" onclick="toggleMenu(false)">✕</button>
+    </div>
+
     <button type="button" class="new-btn" onclick="nuevoChat()">+ Nuevo Chat</button>
     <input type="text" class="search-input" id="searchChat" placeholder="🔍 Buscar conversaciones..." oninput="renderizarListaChats()">
 
@@ -116,8 +131,8 @@
         <span>➕ Nuevo Cuaderno / Nota</span>
         <button class="close-modal" onclick="cerrarModales()">✕</button>
       </div>
-      <input type="text" class="note-field" id="noteTitle" placeholder="Título del cuaderno (ej. Ideas, Tareas...)">
-      <textarea class="note-textarea" id="noteContent" placeholder="Escribe aquí tus apuntes..."></textarea>
+      <input type="text" class="note-field" id="noteTitle" placeholder="Título del cuaderno (ej. Ideas, Tareas...)" maxlength="60">
+      <textarea class="note-textarea" id="noteContent" placeholder="Escribe aquí tus apuntes..." maxlength="2000"></textarea>
       <button type="button" class="new-btn" style="margin-bottom:0;" onclick="guardarNota()">💾 Guardar en Mi Cuaderno</button>
     </div>
   </div>
@@ -130,7 +145,7 @@
         <button class="close-modal" onclick="cerrarModales()">✕</button>
       </div>
       <ul class="update-list">
-        <li><b>v2.7:</b> Selector de voz en Configuración: <b>MikaBot clásico</b>, <b>Voz Humano</b> y <b>Humano Mujer</b> 🎙️🤖.</li>
+        <li><b>v2.7:</b> Identidad <b>Mika</b> en el menú, selector de 3 voces en Configuración y escudo de seguridad 🛡️🎙️.</li>
         <li><b>v2.5:</b> Subida de fotos con botón <b>+</b> para que MikaBot vea imágenes 📸.</li>
         <li><b>v2.4:</b> Sección <b>Mi Cuaderno</b> y buscador de chats en el menú.</li>
         <li><b>v2.3:</b> Modo Juegos/Trivias, Superpoderes de Código y Datos Curiosos 🎮🧠🌍.</li>
@@ -209,7 +224,7 @@
     <form class="input-area" id="chatForm" onsubmit="enviarMensaje(event)">
       <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="seleccionarFoto(event)">
       <button type="button" class="attach-btn" onclick="document.getElementById('fileInput').click()" title="Subir foto">+</button>
-      <input type="text" id="userInput" placeholder="Escríbeme algo o sube una foto..." autocomplete="off">
+      <input type="text" id="userInput" placeholder="Escríbeme algo o sube una foto..." autocomplete="off" maxlength="1500">
       <button type="submit" id="sendBtn">Enviar</button>
     </form>
   </div>
@@ -221,6 +236,7 @@
     let tipoVoz = localStorage.getItem('mikabot_tipo_voz') || 'normal';
     let vocesSistema = [];
     let escribiendo = false;
+    let ultimoEnvioMs = 0;
 
     const PERFILES_VOZ = {
       normal: { pitch: 1.15, rate: 1.05, prueba: '¡Hola! Soy MikaBot con mi voz amigable de siempre.' },
@@ -259,7 +275,9 @@
     const statusText = document.getElementById('status');
 
     const colorGuardado = localStorage.getItem('mikabot_color');
-    if (colorGuardado) document.documentElement.style.setProperty('--accent', colorGuardado);
+    if (colorGuardado && /^#[0-9a-fA-F]{6}$/.test(colorGuardado)) {
+      document.documentElement.style.setProperty('--accent', colorGuardado);
+    }
     actualizarBotonVoz();
     actualizarUIvoces();
 
@@ -286,6 +304,7 @@
     }
 
     function cambiarColor(color) {
+      if (!/^#[0-9a-fA-F]{6}$/.test(color)) return;
       document.documentElement.style.setProperty('--accent', color);
       localStorage.setItem('mikabot_color', color);
     }
@@ -308,6 +327,7 @@
     }
 
     function cambiarTipoVoz(nuevoTipo) {
+      if (!PERFILES_VOZ[nuevoTipo]) return;
       tipoVoz = nuevoTipo;
       localStorage.setItem('mikabot_tipo_voz', tipoVoz);
       actualizarUIvoces();
@@ -413,19 +433,37 @@
       const noteList = document.getElementById('noteList');
       noteList.innerHTML = '';
       if (notas.length === 0) {
-        noteList.innerHTML = '<div style="color:#94a3b8; font-size:13px; text-align:center; padding:15px;">Aún no tienes apuntes guardados. ¡Crea el primero! 📒</div>';
+        const vacio = document.createElement('div');
+        vacio.style.cssText = 'color:#94a3b8; font-size:13px; text-align:center; padding:15px;';
+        vacio.textContent = 'Aún no tienes apuntes guardados. ¡Crea el primero! 📒';
+        noteList.appendChild(vacio);
         return;
       }
       notas.forEach(nota => {
         const card = document.createElement('div');
         card.className = 'note-card';
-        card.innerHTML = `
-          <div class="note-card-header">
-            <span>${nota.titulo}</span>
-            <button type="button" class="del-btn" onclick="borrarNota(${nota.id})">✕</button>
-          </div>
-          <div style="color:#cbd5e1; white-space:pre-wrap; line-height:1.4;">${nota.contenido}</div>
-        `;
+
+        const headerDiv = document.createElement('div');
+        headerDiv.className = 'note-card-header';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = nota.titulo;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'del-btn';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => borrarNota(nota.id);
+
+        headerDiv.appendChild(titleSpan);
+        headerDiv.appendChild(delBtn);
+
+        const contentDiv = document.createElement('div');
+        contentDiv.style.cssText = 'color:#cbd5e1; white-space:pre-wrap; line-height:1.4;';
+        contentDiv.textContent = nota.contenido;
+
+        card.appendChild(headerDiv);
+        card.appendChild(contentDiv);
         noteList.appendChild(card);
       });
     }
@@ -441,145 +479,180 @@
         const item = document.createElement('div');
         item.className = 'chat-item' + (chat.id === chatActualId ? ' active' : '');
         item.onclick = () => cargarChat(chat.id);
-        item.innerHTML = `
-          <span class="chat-title">${chat.titulo}</span>
-          <button type="button" class="del-btn" onclick="borrarChat(event, ${chat.id})">✕</button>
-        `;
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'chat-title';
+        titleSpan.textContent = chat.titulo;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'del-btn';
+        delBtn.textContent = '✕';
+        delBtn.onclick = (e) => borrarChat(e, chat.id);
+
+        item.appendChild(titleSpan);
+        item.appendChild(delBtn);
         chatList.appendChild(item);
       });
     }
-    let fotoActualBase64 = null;
-    let fotoActualMime = null;
+    let imagenBase64 = null;
+    let imagenMime = null;
 
-    function seleccionarFoto(e) {
-      const archivo = e.target.files[0];
-      if (!archivo) return;
-      const lector = new FileReader();
-      lector.onload = () => {
-        fotoActualMime = archivo.type;
-        fotoActualBase64 = lector.result.split(',')[1];
-        document.getElementById('imgPreview').src = lector.result;
-        document.getElementById('imgPreviewBar').classList.add('active');
+    function seleccionarFoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        alert('Solo puedes subir archivos de imagen.');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800;
+          let width = img.width;
+          let height = img.height;
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          imagenBase64 = dataUrl.split(',')[1];
+          imagenMime = 'image/jpeg';
+          document.getElementById('imgPreview').src = dataUrl;
+          document.getElementById('imgPreviewBar').classList.add('active');
+        };
+        img.src = e.target.result;
       };
-      lector.readAsDataURL(archivo);
+      reader.readAsDataURL(file);
     }
 
     function quitarFoto() {
-      fotoActualBase64 = null;
-      fotoActualMime = null;
+      imagenBase64 = null;
+      imagenMime = null;
       document.getElementById('fileInput').value = '';
       document.getElementById('imgPreviewBar').classList.remove('active');
     }
 
-    function agregarBurbuja(texto, rol, imagenDataUrl = null) {
+    function agregarBurbuja(texto, rol, imgUrl = null) {
       const div = document.createElement('div');
       div.className = 'msg ' + rol;
       if (texto) {
-        const p = document.createElement('div');
-        p.textContent = texto;
-        div.appendChild(p);
+        const span = document.createElement('span');
+        span.textContent = texto;
+        div.appendChild(span);
       }
-      if (imagenDataUrl) {
+      if (imgUrl && imgUrl.startsWith('data:image/')) {
         const img = document.createElement('img');
-        img.src = imagenDataUrl;
+        img.src = imgUrl;
         div.appendChild(img);
       }
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
-      return div;
     }
 
-    function escribirProgresivo(elemento, textoCompleto) {
-      return new Promise(resolve => {
-        const caracteres = Array.from(textoCompleto);
-        let i = 0;
-        header.classList.remove('thinking');
-        header.classList.add('speaking');
-        statusText.textContent = 'Hablando...';
-
-        const intervalo = setInterval(() => {
-          elemento.textContent += caracteres[i];
-          chatBox.scrollTop = chatBox.scrollHeight;
-          i++;
-          if (i >= caracteres.length) {
-            clearInterval(intervalo);
-            if (!vozActiva || !window.speechSynthesis.speaking) {
-              header.classList.remove('speaking');
-              statusText.textContent = 'En línea';
-            }
-            resolve();
-          }
-        }, 22);
-      });
+    function guardarMensajeEnHistorial(texto, rol) {
+      const chat = chats.find(c => c.id === chatActualId);
+      if (!chat) return;
+      chat.mensajes.push({ rol, texto });
+      if (rol === 'user' && chat.titulo === 'Nuevo Chat') {
+        chat.titulo = texto.slice(0, 25) + (texto.length > 25 ? '...' : '');
+      }
+      guardarChats();
     }
 
     async function enviarMensaje(e) {
       e.preventDefault();
-      const texto = userInput.value.trim();
-      if ((!texto && !fotoActualBase64) || escribiendo) return;
+      if (escribiendo) return;
 
+      const ahora = Date.now();
+      if (ahora - ultimoEnvioMs < 1500) return;
+
+      const texto = userInput.value.trim().slice(0, 1500);
+      if (!texto && !imagenBase64) return;
+
+      ultimoEnvioMs = ahora;
       escribiendo = true;
-      const fotoBase64 = fotoActualBase64;
-      const fotoMime = fotoActualMime;
-      const fotoPreviewUrl = fotoBase64 ? `data:${fotoMime};base64,${fotoBase64}` : null;
-
-      userInput.value = '';
       userInput.disabled = true;
       sendBtn.disabled = true;
+
+      const textoMostrar = texto || '📸 [Foto enviada]';
+      const previewUrl = imagenBase64 ? document.getElementById('imgPreview').src : null;
+      const fotoActualBase64 = imagenBase64;
+      const fotoActualMime = imagenMime;
+
+      agregarBurbuja(texto, 'user', previewUrl);
+      guardarMensajeEnHistorial(textoMostrar, 'user');
+      userInput.value = '';
       quitarFoto();
 
-      const chat = chats.find(c => c.id === chatActualId);
-      const textoMostrar = texto || '📸 Foto enviada';
-      if (chat.mensajes.length === 1) {
-        chat.titulo = textoMostrar.slice(0, 24) + (textoMostrar.length > 24 ? '...' : '');
-      }
-
-      chat.mensajes.push({ rol: 'user', texto: textoMostrar });
-      agregarBurbuja(texto, 'user', fotoPreviewUrl);
-      guardarChats();
-
-      header.classList.remove('speaking');
       header.classList.add('thinking');
       statusText.textContent = 'Pensando...';
-      const burbujaBot = agregarBurbuja('', 'bot');
+
+      const chat = chats.find(c => c.id === chatActualId);
+      const historial = chat.mensajes.slice(-10, -1).map(m => ({
+        role: m.rol === 'user' ? 'user' : 'model',
+        parts: [{ text: m.texto }]
+      }));
+
+      const partesActuales = [];
+      if (texto) partesActuales.push({ text: texto });
+      if (fotoActualBase64) {
+        partesActuales.push({
+          inlineData: { mimeType: fotoActualMime, data: fotoActualBase64 }
+        });
+      }
+      historial.push({ role: 'user', parts: partesActuales });
 
       try {
-        const contenidosGemini = chat.mensajes.map((m, idx) => {
-          const esUltimo = idx === chat.mensajes.length - 1;
-          const partes = [{ text: m.texto }];
-          if (esUltimo && fotoBase64) {
-            partes.push({ inlineData: { mimeType: fotoMime, data: fotoBase64 } });
-          }
-          return { role: m.rol === 'user' ? 'user' : 'model', parts: partes };
-        });
-
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{ text: "Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano. Si te envían una foto, obsérvala con detalle y coméntala con humor de robot. Usa emojis reales (🤖, ⚡, 😂, 🤯), pero NUNCA escribas el nombre de los emojis con palabras ni uses asteriscos." }]
+              parts: [{ text: 'Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano. Si te envían una foto, obsérvala con detalle y coméntala con humor de robot. Usa emojis reales (🤖, ⚡, 😂, 🤯), pero NUNCA escribas el nombre de los emojis con palabras ni uses asteriscos.' }]
             },
-            contents: contenidosGemini,
+            contents: historial,
             generationConfig: { maxOutputTokens: 1000, temperature: 0.9 }
           })
         });
 
         const data = await res.json();
-        if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+        header.classList.remove('thinking');
 
-        const candidato = data.candidates?.[0];
-        let respuesta = candidato?.content?.parts?.[0]?.text || data.reply || '¡Ay! Se me cruzaron los cables y no recibí texto.';
+        if (!res.ok) {
+          const msgError = data.error?.message || 'Error desconocido';
+          agregarBurbuja('⚠️ Error: ' + msgError, 'bot');
+          statusText.textContent = 'En línea';
+        } else {
+          let respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || '¡Mis circuitos se quedaron en blanco!';
+          respuesta = respuesta.replace(/\*/g, '');
 
-        hablarTexto(respuesta);
-        await escribirProgresivo(burbujaBot, respuesta);
+          header.classList.add('speaking');
+          statusText.textContent = 'Hablando...';
+          agregarBurbuja(respuesta, 'bot');
+          guardarMensajeEnHistorial(respuesta, 'bot');
+          hablarTexto(respuesta);
 
-        chat.mensajes.push({ rol: 'bot', texto: respuesta });
-        guardarChats();
+          setTimeout(() => {
+            if (!window.speechSynthesis.speaking) {
+              header.classList.remove('speaking');
+              statusText.textContent = 'En línea';
+            }
+          }, 3000);
+        }
       } catch (err) {
-        header.classList.remove('thinking', 'speaking');
-        statusText.textContent = 'En línea';
-        burbujaBot.textContent = '¡Ups! Me dio un corto circuito: ' + err.message;
+        header.classList.remove('thinking');
+        statusText.textContent = 'Error de red';
+        agregarBurbuja('⚠️ No pude conectarme. Revisa tu internet.', 'bot');
       } finally {
         escribiendo = false;
         userInput.disabled = false;
