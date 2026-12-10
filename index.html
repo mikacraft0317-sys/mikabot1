@@ -411,6 +411,55 @@
       chatBox.innerHTML = '';
       chat.mensajes.forEach(m => agregarBurbuja(m.texto, m.rol));
       renderizarListaChats();
+       try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: 'Eres MikaBot, un robot buena onda y experto en programación. Tu creador se llama Mika. Hablas en español casual. Si te piden código, ponlo dentro de bloques ```html o ```javascript. Usa emojis reales, nunca palabras.' }]
+            },
+            contents: historial,
+            generationConfig: { maxOutputTokens: 2048, temperature: 0.8 }
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          agregarBurbuja('⚠️ Error: ' + (data.error?.message || 'Error'), 'bot');
+          ponerEmocion('', 'En línea');
+        } else {
+          const respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || '¡Mis circuitos se quedaron en blanco!';
+          const textoParaHablar = respuesta.replace(/```[\s\(\S\)]*?```/g, 'Aquí tienes el código listo para copiar.');
+
+          ponerEmocion('speaking', 'Hablando...');
+          agregarBurbuja(respuesta, 'bot');
+          guardarMensajeEnHistorial(respuesta, 'bot');
+          hablarTexto(textoParaHablar);
+
+          setTimeout(() => {
+            if (!window.speechSynthesis.speaking) {
+              ponerEmocion('', 'En línea');
+              reiniciarTemporizadorSueno();
+            }
+          }, 3000);
+        }
+      } catch (err) {
+        ponerEmocion('', 'Error de red');
+        agregarBurbuja('⚠️ No pude conectarme. Revisa tu internet.', 'bot');
+      } finally {
+        escribiendo = false;
+        userInput.disabled = false;
+        sendBtn.disabled = false;
+        userInput.focus();
+        reiniciarTemporizadorSueno();
+      }
+    }
+  </script>
+</body>
+</html>
+Usa el código con precauci
       toggleMenu(false);
     }
 
@@ -688,7 +737,7 @@
           agregarBurbuja('⚠️ Error: ' + msgError, 'bot');
           ponerEmocion('', 'En línea');
         } else {
-          const respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || '¡Mis circuitos se quedaron en blanco!';
+        const respuesta = data.candidates?.?.content?.parts?.?.text || '¡Mis circuitos se quedaron en blanco!';
           const textoParaHablar = respuesta.replace(/```[\s\(\S\)]*?```/g, 'Aquí tienes el código listo para copiar.');
 
           ponerEmocion('speaking', 'Hablando...');
