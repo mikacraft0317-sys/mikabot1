@@ -126,7 +126,7 @@
         <button class="close-modal" onclick="cerrarModales()">✕</button>
       </div>
       <ul class="update-list">
-        <li><b>v2.6:</b> Búsqueda en Google en tiempo real activada con fuentes 🔍🌐.</li>
+        <li><b>v2.7:</b> Modo ligero optimizado para no gastar cuota extra ⚡🤖.</li>
         <li><b>v2.5:</b> Subida de fotos con botón <b>+</b> para que MikaBot vea imágenes 📸.</li>
         <li><b>v2.4:</b> Sección <b>Mi Cuaderno</b> y buscador de chats en el menú.</li>
         <li><b>v2.3:</b> Modo Juegos/Trivias, Superpoderes de Código y Datos Curiosos 🎮🧠🌍.</li>
@@ -186,7 +186,7 @@
     <form class="input-area" id="chatForm" onsubmit="enviarMensaje(event)">
       <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="seleccionarFoto(event)">
       <button type="button" class="attach-btn" onclick="document.getElementById('fileInput').click()" title="Subir foto">+</button>
-      <input type="text" id="userInput" placeholder="Pregúntame algo de Google o sube una foto..." autocomplete="off">
+      <input type="text" id="userInput" placeholder="Escríbeme algo o sube una foto..." autocomplete="off">
       <button type="submit" id="sendBtn">Enviar</button>
     </form>
   </div>
@@ -256,7 +256,7 @@
       const nuevo = {
         id: Date.now(),
         titulo: 'Nuevo Chat',
-        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI v2.6. Ahora busco en Google en tiempo real y veo tus fotos con el botón +.' }]
+        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI. Pregúntame lo que quieras o sube una foto con el botón +.' }]
       };
       chats.unshift(nuevo);
       guardarChats();
@@ -450,7 +450,7 @@
 
       header.classList.remove('speaking');
       header.classList.add('thinking');
-      statusText.textContent = 'Buscando y pensando...';
+      statusText.textContent = 'Pensando...';
       const burbujaBot = agregarBurbuja('', 'bot');
 
       try {
@@ -468,10 +468,9 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{ text: "Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano. Tienes acceso a búsqueda en Google en tiempo real: úsala siempre que te pregunten por noticias, datos actuales, precios, clima o información reciente. Si te envían una foto, obsérvala con detalle y coméntala con humor de robot. Usa emojis reales (🤖, ⚡, 🔍, 😂, 🤯), pero NUNCA escribas el nombre de los emojis con palabras ni uses asteriscos." }]
+              parts: [{ text: "Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano. Si te envían una foto, obsérvala con detalle y coméntala con humor de robot. Usa emojis reales (🤖, ⚡, 😂, 🤯), pero NUNCA escribas el nombre de los emojis con palabras ni uses asteriscos." }]
             },
             contents: contenidosGemini,
-            tools: [{ googleSearch: {} }],
             generationConfig: { maxOutputTokens: 1000, temperature: 0.9 }
           })
         });
@@ -481,13 +480,6 @@
 
         const candidato = data.candidates?.[0];
         let respuesta = candidato?.content?.parts?.[0]?.text || data.reply || '¡Ay! Se me cruzaron los cables y no recibí texto.';
-
-        // Extraer fuentes si buscó en Google
-        const chunks = candidato?.groundingMetadata?.groundingChunks || [];
-        const fuentes = chunks
-          .filter(c => c.web?.uri && c.web?.title)
-          .slice(0, 3)
-          .map(c => `• ${c.web.title}: ${c.web.uri}`);
 
         if (vozActiva && 'speechSynthesis' in window) {
           window.speechSynthesis.cancel();
@@ -504,12 +496,6 @@
         }
 
         await escribirProgresivo(burbujaBot, respuesta);
-
-        if (fuentes.length > 0) {
-          const textoFuentes = '\n\n🔍 Fuentes de Google:\n' + fuentes.join('\n');
-          burbujaBot.textContent += textoFuentes;
-          respuesta += textoFuentes;
-        }
 
         chat.mensajes.push({ rol: 'bot', texto: respuesta });
         guardarChats();
