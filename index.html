@@ -247,7 +247,7 @@
       nuevoChat();
     }
 
-    function renderizarListaChats() {
+       function renderizarListaChats() {
       chatList.innerHTML = '';
       chats.forEach(chat => {
         const item = document.createElement('div');
@@ -310,20 +310,39 @@
       agregarBurbuja(texto, 'user');
       guardarChats();
 
+      header.classList.remove('speaking');
       header.classList.add('thinking');
       statusText.textContent = 'Pensando...';
       const burbujaBot = agregarBurbuja('', 'bot');
 
       try {
+        // Formato oficial que espera Google Gemini
+        const contenidosGemini = chat.mensajes.map(m => ({
+          role: m.rol === 'user' ? 'user' : 'model',
+          parts: [{ text: m.texto }]
+        }));
+
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mensajes: chat.mensajes, message: texto })
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: "Eres MikaBot, un asistente virtual con forma de robot amigable, un poco sarcástico y divertido. Responde en español de forma clara y completa." }]
+            },
+            contents: contenidosGemini,
+            generationConfig: {
+              maxOutputTokens: 1000,
+              temperature: 0.8
+            }
+          })
         });
 
         const data = await res.json();
-        const detalleError = typeof data.error === 'object' ? JSON.stringify(data.error) : data.error;
-        const respuesta = data.reply || data.response || data.text || (detalleError ? 'Error: ' + detalleError : JSON.stringify(data));
+        if (data.error) {
+          throw new Error(data.error.message || JSON.stringify(data.error));
+        }
+
+        const respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || data.reply || 'No recibí texto de Gemini.';
 
         hablar(respuesta);
         await escribirProgresivo(burbujaBot, respuesta);
@@ -332,7 +351,7 @@
       } catch (err) {
         header.classList.remove('thinking', 'speaking');
         statusText.textContent = 'En línea';
-        burbujaBot.textContent = '¡Ups! Error de conexión: ' + err.message;
+        burbujaBot.textContent = '¡Ups! ' + err.message;
       } finally {
         escribiendo = false;
         userInput.disabled = false;
