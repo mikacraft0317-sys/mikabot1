@@ -134,8 +134,6 @@
     </form>
   </div>
   <script>
-    const API_KEY = "TU_API_KEY_AQUI"; // <-- Reemplaza esto con tu clave de Gemini
-
     let chats = JSON.parse(localStorage.getItem('mikabot_chats')) || [];
     let chatActualId = null;
     let vozActiva = JSON.parse(localStorage.getItem('mikabot_voz')) ?? true;
@@ -148,7 +146,6 @@
     const header = document.getElementById('header');
     const statusText = document.getElementById('status');
 
-    // Cargar preferencias guardadas
     const colorGuardado = localStorage.getItem('mikabot_color');
     if (colorGuardado) document.documentElement.style.setProperty('--accent', colorGuardado);
     actualizarBotonVoz();
@@ -249,7 +246,6 @@
       cerrarModales();
       nuevoChat();
     }
-
     function renderizarListaChats() {
       chatList.innerHTML = '';
       chats.forEach(chat => {
@@ -273,7 +269,6 @@
       return div;
     }
 
-    // Escritura limpia sin cortes ni espacios falsos
     function escribirProgresivo(elemento, textoCompleto) {
       return new Promise(resolve => {
         let i = 0;
@@ -291,39 +286,35 @@
             statusText.textContent = 'En línea';
             resolve();
           }
-        }, 20);
+        }, 22);
       });
     }
 
-    async function obtenerRespuestaGemini(historial) {
-      ifconst API_KEY = "AQ.Ab8RN6IAsrPbxaPLIHSTRdrwEjsmMLlN7f56HiaH3dJ5FQdeFg";
-
-        return "¡Ey! Recuerda poner tu API Key de Gemini en el código para que pueda pensar al 100%, pero por ahora aquí estoy listo para cotorrear sin errores.";
+    function generarRespuestaLocal(mensaje) {
+      const msg = mensaje.toLowerCase();
+      if (msg.includes('hola') || msg.includes('buenas') || msg.includes('hey')) {
+        return '¡Hola, campeón! Mis circuitos están al 100% y sin ningún espacio raro hoy. ¿Qué se te ofrece?';
+      }
+      if (msg.includes('quien eres') || msg.includes('quién eres') || msg.includes('nombre')) {
+        return 'Soy MikaBot AI, tu asistente digital con cero paciencia para los errores de código y mucha energía para cotorrear.';
+      }
+      if (msg.includes('error') || msg.includes('fallo') || msg.includes('corto')) {
+        return '¡Cero cortos circuitos por aquí! Ya me calibraron los cables para hablar de corrido.';
+      }
+      if (msg.includes('chiste') || msg.includes('gracioso')) {
+        return '¿Qué le dice un bit a otro? Nos vemos en el bus. ¡Ja! Humor de procesador de última generación.';
+      }
+      if (msg.includes('gracias')) {
+        return '¡De nada! Para eso me programaron, aunque a veces me haga el interesante.';
       }
 
-      const contenidos = historial.map(m => ({
-        role: m.rol === 'user' ? 'user' : 'model',
-        parts: [{ text: m.texto }]
-      }));
-
-      const res = await fetch(`https://googleapis.com{API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: "Eres MikaBot, un asistente virtual con forma de robot amigable, un poco sarcástico y divertido. Responde en español de forma clara y completa." }]
-          },
-          contents: contenidos,
-          generationConfig: {
-            maxOutputTokens: 1000, // Evita que la API corte las frases a la mitad
-            temperature: 0.8
-          }
-        })
-      });
-
-      const data = await res.json();
-      if (data.error) throw new Error(data.error.message);
-      return data.candidates[0].content.parts[0].text;
+      const respuestasGenerales = [
+        '¡Interesante lo que dices! Cuéntame más detalles para procesarlo en mis servidores.',
+        '¡Un corto circuito de la emoción! Mejor dime qué necesitas para ayudarte hoy.',
+        'Mis sensores detectan que tienes una gran idea. ¿Cómo seguimos con eso?',
+        '¡Suerte con eso, campeón! Aquí sigo sin moverme para seguir cotorreando.'
+      ];
+      return respuestasGenerales[Math.floor(Math.random() * respuestasGenerales.length)];
     }
 
     async function enviarMensaje(e) {
@@ -349,22 +340,18 @@
       statusText.textContent = 'Pensando...';
       const burbujaBot = agregarBurbuja('', 'bot');
 
-      try {
-        const respuesta = await obtenerRespuestaGemini(chat.mensajes);
+      setTimeout(async () => {
+        const respuesta = generarRespuestaLocal(texto);
         hablar(respuesta);
         await escribirProgresivo(burbujaBot, respuesta);
         chat.mensajes.push({ rol: 'bot', texto: respuesta });
         guardarChats();
-      } catch (err) {
-        header.classList.remove('thinking', 'speaking');
-        statusText.textContent = 'En línea';
-        burbujaBot.textContent = '¡Ups! Hubo un fallo de conexión: ' + err.message;
-      } finally {
+
         escribiendo = false;
         userInput.disabled = false;
         sendBtn.disabled = false;
         userInput.focus();
-      }
+      }, 450);
     }
   </script>
 </body>
