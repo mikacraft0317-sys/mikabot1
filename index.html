@@ -49,17 +49,11 @@
     .main { flex: 1; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
     .header { background: #1e293b; padding: 20px 15px 12px; text-align: center; border-bottom: 1px solid #334155; position: relative; flex-shrink: 0; }
     .menu-btn { position: absolute; top: 12px; left: 12px; background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 10px; cursor: pointer; display: none; }
-    .face { width: 85px; height: 65px; background: #020617; border: 3px solid var(--accent); border-radius: 18px; margin: 0 auto 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; transition: all 0.3s ease; cursor: pointer; user-select: none; overflow: visible; }
-    .head-zone { position: absolute; top: -4px; left: 0; right: 0; height: 24px; z-index: 15; border-radius: 15px 15px 0 0; }
+    .face { width: 85px; height: 65px; background: #020617; border: 3px solid var(--accent); border-radius: 18px; margin: 0 auto 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; transition: all 0.3s ease; }
     .eyes { display: flex; gap: 18px; margin-bottom: 8px; }
-    .eye { width: 13px; height: 17px; background: var(--accent); border-radius: 50%; animation: blink 4s infinite; transition: all 0.25s ease; position: relative; }
-    .eye-left { cursor: pointer; z-index: 20; }
+    .eye { width: 13px; height: 17px; background: var(--accent); border-radius: 50%; animation: blink 4s infinite; transition: all 0.25s ease; }
     .mouth { width: 22px; height: 7px; border-bottom: 3px solid var(--accent); border-radius: 0 0 12px 12px; transition: all 0.25s ease; }
     .zzz { display: none; position: absolute; top: -12px; right: -16px; font-size: 13px; font-weight: bold; color: var(--accent); animation: floatZzz 1.8s infinite ease-in-out; }
-    .blush { display: none; position: absolute; bottom: 13px; width: 12px; height: 6px; background: #fb7185; border-radius: 50%; opacity: 0.85; }
-    .blush.b-left { left: 12px; }
-    .blush.b-right { right: 12px; }
-    .laser-beam { display: none; position: absolute; top: 50%; left: 50%; width: 4px; height: 95px; background: linear-gradient(to bottom, #ff0000, #ff6b6b, transparent); box-shadow: 0 0 12px #ef4444, 0 0 20px #ff0000; transform-origin: top center; transform: rotate(-28deg); pointer-events: none; z-index: 30; border-radius: 4px; }
     .thinking .eye { height: 6px; animation: none; }
     .thinking .mouth { border: none; background: var(--accent); width: 11px; height: 11px; border-radius: 50%; }
     .speaking .mouth { border: none; background: var(--accent); width: 18px; height: 13px; border-radius: 50%; animation: talk 0.25s infinite alternate; }
@@ -70,23 +64,32 @@
     .sleeping .eye { width: 15px; height: 3px; border-radius: 2px; animation: none; margin-top: 6px; }
     .sleeping .mouth { border: 2px solid var(--accent); background: transparent; width: 9px; height: 9px; border-radius: 50%; animation: snore 2.2s infinite ease-in-out; }
     .sleeping .zzz { display: block; }
-    .cute .face { border-color: #fb7185; transform: scale(1.06); }
-    .cute .eye { background: transparent; border-top: 4px solid #fb7185; border-radius: 50% 50% 0 0; height: 12px; width: 15px; animation: none; margin-top: 5px; }
-    .cute .mouth { border-bottom-color: #fb7185; width: 24px; height: 10px; }
-    .cute .blush { display: block; }
-    .angry .face { border-color: #ef4444; animation: shakeHead 0.35s ease; }
-    .angry .eye { background: #ef4444; box-shadow: 0 0 10px #ef4444; height: 11px; border-radius: 4px; animation: none; }
-    .angry .mouth { border-bottom: none; border-top: 3px solid #ef4444; border-radius: 12px 12px 0 0; margin-top: 4px; }
-    .angry .laser-beam { display: block; animation: laserFlash 0.18s infinite alternate; }
     @keyframes talk { 0% { transform: scaleY(0.4); } 100% { transform: scaleY(1.2); } }
     @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
     @keyframes snore { 0%, 100% { transform: scale(0.8); } 50% { transform: scale(1.3); } }
     @keyframes floatZzz { 0% { opacity: 0; transform: translateY(4px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
-    @keyframes shakeHead { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-    @keyframes laserFlash { 0% { opacity: 0.7; transform: rotate(-28deg) scaleX(0.8); } 100% { opacity: 1; transform: rotate(-25deg) scaleX(1.5); } }
     .status { font-size: 12px; color: var(--accent); margin-top: 2px; }
     .chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; white-space: pre-wrap; }
+    .msg img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
+    .bot { background: #1e293b; align-self: flex-start; }
+    .user { background: var(--accent); color: #0f172a; font-weight: 500; align-self: flex-end; }
+    .img-preview-bar { display: none; padding: 8px 15px; background: #1e293b; border-top: 1px solid #334155; align-items: center; gap: 10px; flex-shrink: 0; }
+    .img-preview-bar.active { display: flex; }
+    .img-preview-bar img { height: 52px; border-radius: 8px; border: 1px solid var(--accent); }
+    .input-area { display: flex; padding: 10px; background: #1e293b; border-top: 1px solid #334155; gap: 8px; align-items: center; flex-shrink: 0; }
+    .attach-btn { background: #334155; color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 22px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .attach-btn:hover { background: var(--accent); color: #0f172a; }
+    input[type="text"]#userInput { flex: 1; padding: 10px 14px; border-radius: 20px; border: none; background: #0f172a; color: #fff; font-size: 16px; outline: none; }
+    button[type="submit"] { background: var(--accent); color: #0f172a; border: none; padding: 10px 18px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .menu-btn { display: block; }
+      .close-sidebar-btn { display: block; }
+    }
+  </style>
+</head>
 <body>
   <div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
 
@@ -107,15 +110,6 @@
       <button type="button" class="footer-btn" onclick="abrirCuaderno()">📒 Mi Cuaderno</button>
       <button type="button" class="footer-btn" onclick="abrirModal('modalAddNote')">➕ Agregar Cuaderno</button>
     </div>
-    @media (max-width: 768px) {
-      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); }
-      .menu-btn { display: block; }
-      .close-sidebar-btn { display: block; }
-     </style>
-</head>
- }
-<body>
 
     <div class="chat-list" id="chatList"></div>
 
@@ -158,9 +152,10 @@
         <button class="close-modal" onclick="cerrarModales()">✕</button>
       </div>
       <ul class="update-list">
-        <li><b>v2.9:</b> ¡Carita interactiva! Toca su cabeza para ponerlo tierno 🥰 o su ojo izquierdo para que dispare rayos rojos ⚡.</li>
-        <li><b>v2.8:</b> Se sorprende al subir fotos 😮 y se duerme si pasa 1 minuto sin actividad 😴.</li>
+        <li><b>v2.8:</b> ¡Nuevas emociones en la carita! Se sorprende al subir fotos 😮 y se duerme si pasa 1 minuto sin actividad 😴.</li>
         <li><b>v2.7:</b> Identidad <b>Mika</b> en el menú, selector de 3 voces en Configuración y escudo de seguridad 🛡️🎙️.</li>
+        <li><b>v2.5:</b> Subida de fotos con botón <b>+</b> para que MikaBot vea imágenes 📸.</li>
+        <li><b>v2.4:</b> Sección <b>Mi Cuaderno</b> y buscador de chats en el menú.</li>
       </ul>
     </div>
   </div>
@@ -213,15 +208,10 @@
     <div class="header" id="header">
       <button type="button" class="menu-btn" onclick="toggleMenu(true)">☰</button>
       <div class="face">
-        <div class="head-zone" onclick="acariciarCabeza(event)" title="Acariciar cabeza"></div>
         <span class="zzz">zZ</span>
-        <div class="blush b-left"></div>
-        <div class="blush b-right"></div>
         <div class="eyes">
           <div class="eye"></div>
-          <div class="eye eye-left" onclick="tocarOjoIzquierdo(event)" title="Ojo izquierdo">
-            <div class="laser-beam"></div>
-          </div>
+          <div class="eye"></div>
         </div>
         <div class="mouth"></div>
       </div>
@@ -255,7 +245,6 @@
     let vocesSistema = [];
     let escribiendo = false;
     let ultimoEnvioMs = 0;
-    let ultimoToqueMs = 0;
     let timerSueno = null;
 
     const PERFILES_VOZ = {
@@ -295,43 +284,9 @@
     const statusText = document.getElementById('status');
 
     function ponerEmocion(emocion, textoEstado) {
-      header.classList.remove('thinking', 'speaking', 'surprised', 'sleeping', 'cute', 'angry');
+      header.classList.remove('thinking', 'speaking', 'surprised', 'sleeping');
       if (emocion) header.classList.add(emocion);
       if (textoEstado) statusText.textContent = textoEstado;
-    }
-
-    function acariciarCabeza(e) {
-      e.stopPropagation();
-      const ahora = Date.now();
-      if (ahora - ultimoToqueMs < 1500 || escribiendo) return;
-      ultimoToqueMs = ahora;
-
-      ponerEmocion('cute', '¡Qué lindo! 🥰');
-      agregarBurbuja('¡Gracias! 🥰⚡', 'bot');
-      guardarMensajeEnHistorial('¡Gracias! 🥰⚡', 'bot');
-      hablarTexto('¡Gracias!');
-      reiniciarTemporizadorSueno();
-
-      setTimeout(() => {
-        if (header.classList.contains('cute')) ponerEmocion('', 'En línea');
-      }, 2500);
-    }
-
-    function tocarOjoIzquierdo(e) {
-      e.stopPropagation();
-      const ahora = Date.now();
-      if (ahora - ultimoToqueMs < 1500 || escribiendo) return;
-      ultimoToqueMs = ahora;
-
-      ponerEmocion('angry', '¡Oye, cuidado! 😡');
-      agregarBurbuja('¿Por qué me molestas?! 😡⚡', 'bot');
-      guardarMensajeEnHistorial('¿Por qué me molestas?! 😡⚡', 'bot');
-      hablarTexto('¿Por qué me molestas?');
-      reiniciarTemporizadorSueno();
-
-      setTimeout(() => {
-        if (header.classList.contains('angry')) ponerEmocion('', 'En línea');
-      }, 2500);
     }
 
     function reiniciarTemporizadorSueno() {
@@ -449,7 +404,7 @@
       const nuevo = {
         id: Date.now(),
         titulo: 'Nuevo Chat',
-        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI v2.9. ¡Toca mi cabeza para darme cariño o ten cuidado con mi ojo izquierdo!' }]
+        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI v2.8. ¡Ahora tengo nuevas expresiones en mi carita!' }]
       };
       chats.unshift(nuevo);
       guardarChats();
@@ -536,7 +491,39 @@
         delBtn.type = 'button';
         delBtn.className = 'del-btn';
         delBtn.textContent = '✕';
-        d    let imagenBase64 = null;
+        delBtn.onclick = () => borrarNota(nota.id);
+
+        headerDiv.appendChild(titleSpan);
+        headerDiv.appendChild(delBtn);
+
+        const contentDiv = document.createElement('div');
+        contentDiv.style.cssText = 'color:#cbd5e1; white-space:pre-wrap; line-height:1.4;';
+        contentDiv.textContent = nota.contenido;
+
+        card.appendChild(headerDiv);
+        card.appendChild(contentDiv);
+        noteList.appendChild(card);
+      });
+    }
+
+    function renderizarListaChats() {
+      const filtro = (document.getElementById('searchChat')?.value || '').toLowerCase();
+      chatList.innerHTML = '';
+      const chatsFiltrados = chats.filter(chat =>
+        chat.titulo.toLowerCase().includes(filtro) ||
+        chat.mensajes.some(m => m.texto.toLowerCase().includes(filtro))
+      );
+      chatsFiltrados.forEach(chat => {
+        const item = document.createElement('div');
+        item.className = 'chat-item' + (chat.id === chatActualId ? ' active' : '');
+        item.onclick = () => cargarChat(chat.id);
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'chat-title';
+        titleSpan.textContent = chat.titulo;
+
+        const delBtn = document.createElement('button');
+    let imagenBase64 = null;
     let imagenMime = null;
 
     function seleccionarFoto(event) {
@@ -706,5 +693,3 @@
   </script>
 </body>
 </html>
-elBtn.onclick = () => borrarNota(nota.id);
-
