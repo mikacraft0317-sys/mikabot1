@@ -26,6 +26,10 @@
     .modal-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 16px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
     .close-modal { background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; }
     .setting-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    .voice-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .voice-list { display: flex; flex-direction: column; gap: 6px; }
+    .voice-option { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 9px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; text-align: left; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+    .voice-option.active { border-color: var(--accent); background: #334155; color: #fff; }
     .colors { display: flex; gap: 8px; }
     .color-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
     .danger-btn { background: #ef4444; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
@@ -126,7 +130,7 @@
         <button class="close-modal" onclick="cerrarModales()">✕</button>
       </div>
       <ul class="update-list">
-        <li><b>v2.7:</b> Modo ligero optimizado para no gastar cuota extra ⚡🤖.</li>
+        <li><b>v2.7:</b> Selector de voz en Configuración: <b>MikaBot clásico</b>, <b>Voz Humano</b> y <b>Humano Mujer</b> 🎙️🤖.</li>
         <li><b>v2.5:</b> Subida de fotos con botón <b>+</b> para que MikaBot vea imágenes 📸.</li>
         <li><b>v2.4:</b> Sección <b>Mi Cuaderno</b> y buscador de chats en el menú.</li>
         <li><b>v2.3:</b> Modo Juegos/Trivias, Superpoderes de Código y Datos Curiosos 🎮🧠🌍.</li>
@@ -134,17 +138,35 @@
     </div>
   </div>
 
-  <!-- Ventana: Configuración -->
+  <!-- Ventana: Configuración (con voces integradas) -->
   <div class="modal" id="modalSettings" onclick="cerrarModales(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-header">
         <span>⚙️ Configuración</span>
         <button class="close-modal" onclick="cerrarModales()">✕</button>
       </div>
-      <div class="setting-row">
-        <span>Voz de MikaBot</span>
-        <button type="button" class="footer-btn" id="voiceBtn" onclick="toggleVoz()">🔊 Activada</button>
+
+      <div class="voice-box">
+        <div class="setting-row">
+          <span>🎙️ Voz de MikaBot</span>
+          <button type="button" class="footer-btn" style="padding:6px 10px;" id="voiceBtn" onclick="toggleVoz()">🔊 Activada</button>
+        </div>
+        <div class="voice-list">
+          <button type="button" class="voice-option" id="voz-normal" onclick="cambiarTipoVoz('normal')">
+            <span>🤖 MikaBot (De siempre)</span>
+            <span style="font-size:11px; color:#94a3b8;">Ágil</span>
+          </button>
+          <button type="button" class="voice-option" id="voz-hombre" onclick="cambiarTipoVoz('hombre')">
+            <span>👨 Voz Humano</span>
+            <span style="font-size:11px; color:#94a3b8;">Hombre</span>
+          </button>
+          <button type="button" class="voice-option" id="voz-mujer" onclick="cambiarTipoVoz('mujer')">
+            <span>👩 Humano Mujer</span>
+            <span style="font-size:11px; color:#94a3b8;">Mujer</span>
+          </button>
+        </div>
       </div>
+
       <div class="setting-row">
         <span>Color del Robot</span>
         <div class="colors">
@@ -154,6 +176,7 @@
           <div class="color-dot" style="background:#fb7185" onclick="cambiarColor('#fb7185')"></div>
         </div>
       </div>
+
       <button type="button" class="danger-btn" onclick="borrarTodo()">🗑️ Borrar todos los chats</button>
     </div>
   </div>
@@ -195,7 +218,38 @@
     let notas = JSON.parse(localStorage.getItem('mikabot_notas')) || [];
     let chatActualId = null;
     let vozActiva = JSON.parse(localStorage.getItem('mikabot_voz')) ?? true;
+    let tipoVoz = localStorage.getItem('mikabot_tipo_voz') || 'normal';
+    let vocesSistema = [];
     let escribiendo = false;
+
+    const PERFILES_VOZ = {
+      normal: { pitch: 1.15, rate: 1.05, prueba: '¡Hola! Soy MikaBot con mi voz amigable de siempre.' },
+      hombre: { pitch: 0.90, rate: 1.00, prueba: 'Hola, esta es mi voz humana de hombre.' },
+      mujer:  { pitch: 1.15, rate: 1.02, prueba: 'Hola, esta es mi voz humana de mujer.' }
+    };
+
+    function cargarVoces() {
+      if ('speechSynthesis' in window) {
+        vocesSistema = window.speechSynthesis.getVoices();
+      }
+    }
+    cargarVoces();
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = cargarVoces;
+    }
+
+    function elegirVozSistema(genero) {
+      const vocesEs = vocesSistema.filter(v => v.lang.toLowerCase().includes('es'));
+      if (vocesEs.length === 0) return null;
+
+      if (genero === 'hombre') {
+        return vocesEs.find(v => /pablo|jorge|diego|raul|raúl|carlos|alonso|juan|antonio|male|hombre/i.test(v.name)) || vocesEs[0];
+      }
+      if (genero === 'mujer') {
+        return vocesEs.find(v => /helena|laura|sabina|paulina|monica|mónica|sofia|sofía|elena|carmen|female|mujer/i.test(v.name)) || vocesEs[vocesEs.length - 1];
+      }
+      return null;
+    }
 
     const chatBox = document.getElementById('chatBox');
     const chatList = document.getElementById('chatList');
@@ -207,6 +261,7 @@
     const colorGuardado = localStorage.getItem('mikabot_color');
     if (colorGuardado) document.documentElement.style.setProperty('--accent', colorGuardado);
     actualizarBotonVoz();
+    actualizarUIvoces();
 
     if (chats.length === 0) {
       nuevoChat();
@@ -246,6 +301,41 @@
       document.getElementById('voiceBtn').textContent = vozActiva ? '🔊 Activada' : '🔇 Silenciada';
     }
 
+    function actualizarUIvoces() {
+      document.querySelectorAll('.voice-option').forEach(btn => btn.classList.remove('active'));
+      const activo = document.getElementById('voz-' + tipoVoz);
+      if (activo) activo.classList.add('active');
+    }
+
+    function cambiarTipoVoz(nuevoTipo) {
+      tipoVoz = nuevoTipo;
+      localStorage.setItem('mikabot_tipo_voz', tipoVoz);
+      actualizarUIvoces();
+      if (vozActiva) {
+        hablarTexto(PERFILES_VOZ[tipoVoz].prueba);
+      }
+    }
+
+    function hablarTexto(texto) {
+      if (!vozActiva || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const limpio = texto.replace(/[*#_`~]/g, '').replace(/\p{Extended_Pictographic}/gu, '');
+      const utterance = new SpeechSynthesisUtterance(limpio);
+      const perfil = PERFILES_VOZ[tipoVoz] || PERFILES_VOZ.normal;
+
+      utterance.lang = 'es-ES';
+      const vozElegida = elegirVozSistema(tipoVoz);
+      if (vozElegida) utterance.voice = vozElegida;
+
+      utterance.pitch = perfil.pitch;
+      utterance.rate = perfil.rate;
+      utterance.onend = () => {
+        header.classList.remove('speaking');
+        statusText.textContent = 'En línea';
+      };
+      window.speechSynthesis.speak(utterance);
+    }
+
     function guardarChats() {
       localStorage.setItem('mikabot_chats', JSON.stringify(chats));
       renderizarListaChats();
@@ -256,7 +346,7 @@
       const nuevo = {
         id: Date.now(),
         titulo: 'Nuevo Chat',
-        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI. Pregúntame lo que quieras o sube una foto con el botón +.' }]
+        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI v2.7. En Configuración ahora puedes elegir mi voz clásica, voz de humano o humano mujer.' }]
       };
       chats.unshift(nuevo);
       guardarChats();
@@ -481,20 +571,7 @@
         const candidato = data.candidates?.[0];
         let respuesta = candidato?.content?.parts?.[0]?.text || data.reply || '¡Ay! Se me cruzaron los cables y no recibí texto.';
 
-        if (vozActiva && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const limpio = respuesta.replace(/[*#_`~]/g, '').replace(/\p{Extended_Pictographic}/gu, '');
-          const utterance = new SpeechSynthesisUtterance(limpio);
-          utterance.lang = 'es-ES';
-          utterance.pitch = 1.15;
-          utterance.rate = 1.05;
-          utterance.onend = () => {
-            header.classList.remove('speaking');
-            statusText.textContent = 'En línea';
-          };
-          window.speechSynthesis.speak(utterance);
-        }
-
+        hablarTexto(respuesta);
         await escribirProgresivo(burbujaBot, respuesta);
 
         chat.mensajes.push({ rol: 'bot', texto: respuesta });
