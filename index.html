@@ -248,7 +248,7 @@
       nuevoChat();
     }
 
-        function renderizarListaChats() {
+       function renderizarListaChats() {
       chatList.innerHTML = '';
       chats.forEach(chat => {
         const item = document.createElement('div');
@@ -273,18 +273,19 @@
 
     function escribirProgresivo(elemento, textoCompleto) {
       return new Promise(resolve => {
+        // Array.from evita que los emojis se partan a la mitad al escribirse letra por letra
+        const caracteres = Array.from(textoCompleto);
         let i = 0;
         header.classList.remove('thinking');
         header.classList.add('speaking');
         statusText.textContent = 'Hablando...';
 
         const intervalo = setInterval(() => {
-          elemento.textContent += textoCompleto.charAt(i);
+          elemento.textContent += caracteres[i];
           chatBox.scrollTop = chatBox.scrollHeight;
           i++;
-          if (i >= textoCompleto.length) {
+          if (i >= caracteres.length) {
             clearInterval(intervalo);
-            // Si no está hablando con voz o ya terminó la voz, cierra la boca
             if (!vozActiva || !window.speechSynthesis.speaking) {
               header.classList.remove('speaking');
               statusText.textContent = 'En línea';
@@ -330,7 +331,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{ text: "Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano (usas expresiones amigables como '¡Qué onda, campeón!', '¡De una!', 'cotorrear', o bromas ligeras de robot como 'mis circuitos están al 100%'). Nunca seas frío ni robótico: sé entusiasta, cálido y responde siempre de forma completa y útil." }]
+              parts: [{ text: "Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano (usas expresiones amigables como '¡Qué onda, campeón!', '¡De una!', 'cotorrear', o bromas ligeras de robot). Usa emojis reales en tus mensajes (como 🤖, ⚡, 🎉, 😂, 🤯), pero NUNCA escribas el nombre de los emojis con palabras (no escribas 'confeti' ni 'cabeza explotando'). Responde siempre de forma completa y útil." }]
             },
             contents: contenidosGemini,
             generationConfig: {
@@ -347,10 +348,12 @@
 
         const respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || data.reply || '¡Ay! Se me cruzaron los cables y no recibí texto.';
 
-        // Sincronizar voz con la animación de la boca
+        // Limpia símbolos y emojis antes de leer en voz alta
         if (vozActiva && 'speechSynthesis' in window) {
           window.speechSynthesis.cancel();
-          const limpio = respuesta.replace(/[*#_`~]/g, '');
+          const limpio = respuesta
+            .replace(/[*#_`~]/g, '')
+            .replace(/\p{Extended_Pictographic}/gu, '');
           const utterance = new SpeechSynthesisUtterance(limpio);
           utterance.lang = 'es-ES';
           utterance.pitch = 1.15;
