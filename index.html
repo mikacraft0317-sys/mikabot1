@@ -46,19 +46,32 @@
     .note-card-header { display: flex; justify-content: space-between; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
     .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 150; }
     .overlay.active { display: block; }
-    .main { flex: 1; display: flex; flex-direction: column; height: 100dvh; }
+    .main { flex: 1; display: column; display: flex; flex-direction: column; height: 100dvh; }
     .header { background: #1e293b; padding: 20px 15px 12px; text-align: center; border-bottom: 1px solid #334155; position: relative; }
     .menu-btn { position: absolute; top: 12px; left: 12px; background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 10px; cursor: pointer; display: none; }
-    .face { width: 85px; height: 65px; background: #020617; border: 3px solid var(--accent); border-radius: 18px; margin: 0 auto 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    .face { width: 85px; height: 65px; background: #020617; border: 3px solid var(--accent); border-radius: 18px; margin: 0 auto 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; transition: all 0.3s ease; }
     .eyes { display: flex; gap: 18px; margin-bottom: 8px; }
-    .eye { width: 13px; height: 17px; background: var(--accent); border-radius: 50%; animation: blink 4s infinite; }
-    .mouth { width: 22px; height: 7px; border-bottom: 3px solid var(--accent); border-radius: 0 0 12px 12px; }
-    .thinking .face { border-color: var(--accent); }
-    .thinking .eye { background: var(--accent); height: 6px; animation: none; }
+    .eye { width: 13px; height: 17px; background: var(--accent); border-radius: 50%; animation: blink 4s infinite; transition: all 0.25s ease; }
+    .mouth { width: 22px; height: 7px; border-bottom: 3px solid var(--accent); border-radius: 0 0 12px 12px; transition: all 0.25s ease; }
+    .zzz { display: none; position: absolute; top: -12px; right: -16px; font-size: 13px; font-weight: bold; color: var(--accent); animation: floatZzz 1.8s infinite ease-in-out; }
+
+    /* Estados de emociones de MikaBot */
+    .thinking .eye { height: 6px; animation: none; }
     .thinking .mouth { border: none; background: var(--accent); width: 11px; height: 11px; border-radius: 50%; }
     .speaking .mouth { border: none; background: var(--accent); width: 18px; height: 13px; border-radius: 50%; animation: talk 0.25s infinite alternate; }
+    .surprised .face { transform: scale(1.06); }
+    .surprised .eye { width: 17px; height: 21px; animation: none; box-shadow: 0 0 8px var(--accent); }
+    .surprised .mouth { border: 3px solid var(--accent); background: transparent; width: 15px; height: 15px; border-radius: 50%; }
+    .sleeping .face { opacity: 0.75; }
+    .sleeping .eye { width: 15px; height: 3px; border-radius: 2px; animation: none; margin-top: 6px; }
+    .sleeping .mouth { border: 2px solid var(--accent); background: transparent; width: 9px; height: 9px; border-radius: 50%; animation: snore 2.2s infinite ease-in-out; }
+    .sleeping .zzz { display: block; }
+
     @keyframes talk { 0% { transform: scaleY(0.4); } 100% { transform: scaleY(1.2); } }
     @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
+    @keyframes snore { 0%, 100% { transform: scale(0.8); } 50% { transform: scale(1.3); } }
+    @keyframes floatZzz { 0% { opacity: 0; transform: translateY(4px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+
     .status { font-size: 12px; color: var(--accent); margin-top: 2px; }
     .chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; white-space: pre-wrap; }
@@ -86,7 +99,6 @@
 
   <!-- Menú Lateral -->
   <div class="sidebar" id="sidebar">
-    <!-- Nombre de marca arriba a la izquierda -->
     <div class="brand-bar">
       <div class="brand-info">
         <div class="brand-icon">🤖</div>
@@ -98,7 +110,6 @@
     <button type="button" class="new-btn" onclick="nuevoChat()">+ Nuevo Chat</button>
     <input type="text" class="search-input" id="searchChat" placeholder="🔍 Buscar conversaciones..." oninput="renderizarListaChats()">
 
-    <!-- Centro del menú: Cuadernos -->
     <div class="notebook-section">
       <button type="button" class="footer-btn" onclick="abrirCuaderno()">📒 Mi Cuaderno</button>
       <button type="button" class="footer-btn" onclick="abrirModal('modalAddNote')">➕ Agregar Cuaderno</button>
@@ -145,15 +156,15 @@
         <button class="close-modal" onclick="cerrarModales()">✕</button>
       </div>
       <ul class="update-list">
+        <li><b>v2.8:</b> ¡Nuevas emociones en la carita! Se sorprende al subir fotos 😮 y se duerme si pasa 1 minuto sin actividad 😴.</li>
         <li><b>v2.7:</b> Identidad <b>Mika</b> en el menú, selector de 3 voces en Configuración y escudo de seguridad 🛡️🎙️.</li>
         <li><b>v2.5:</b> Subida de fotos con botón <b>+</b> para que MikaBot vea imágenes 📸.</li>
         <li><b>v2.4:</b> Sección <b>Mi Cuaderno</b> y buscador de chats en el menú.</li>
-        <li><b>v2.3:</b> Modo Juegos/Trivias, Superpoderes de Código y Datos Curiosos 🎮🧠🌍.</li>
       </ul>
     </div>
   </div>
 
-  <!-- Ventana: Configuración (con voces integradas) -->
+  <!-- Ventana: Configuración -->
   <div class="modal" id="modalSettings" onclick="cerrarModales(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -201,6 +212,7 @@
     <div class="header" id="header">
       <button type="button" class="menu-btn" onclick="toggleMenu(true)">☰</button>
       <div class="face">
+        <span class="zzz">zZ</span>
         <div class="eyes">
           <div class="eye"></div>
           <div class="eye"></div>
@@ -237,6 +249,7 @@
     let vocesSistema = [];
     let escribiendo = false;
     let ultimoEnvioMs = 0;
+    let timerSueno = null;
 
     const PERFILES_VOZ = {
       normal: { pitch: 1.15, rate: 1.05, prueba: '¡Hola! Soy MikaBot con mi voz amigable de siempre.' },
@@ -274,6 +287,32 @@
     const header = document.getElementById('header');
     const statusText = document.getElementById('status');
 
+    function ponerEmocion(emocion, textoEstado) {
+      header.classList.remove('thinking', 'speaking', 'surprised', 'sleeping');
+      if (emocion) header.classList.add(emocion);
+      if (textoEstado) statusText.textContent = textoEstado;
+    }
+
+    function reiniciarTemporizadorSueno() {
+      clearTimeout(timerSueno);
+      if (header.classList.contains('sleeping')) {
+        if (typeof imagenBase64 !== 'undefined' && imagenBase64) {
+          ponerEmocion('surprised', '¡Ooh, una foto! 📸');
+        } else {
+          ponerEmocion('', 'En línea');
+        }
+      }
+      timerSueno = setTimeout(() => {
+        if (!escribiendo && !header.classList.contains('speaking')) {
+          ponerEmocion('sleeping', 'Zzz... Durmiendo 😴');
+        }
+      }, 60000);
+    }
+
+    ['pointerdown', 'keydown', 'input'].forEach(ev => {
+      document.addEventListener(ev, reiniciarTemporizadorSueno, { passive: true });
+    });
+
     const colorGuardado = localStorage.getItem('mikabot_color');
     if (colorGuardado && /^#[0-9a-fA-F]{6}$/.test(colorGuardado)) {
       document.documentElement.style.setProperty('--accent', colorGuardado);
@@ -286,6 +325,7 @@
     } else {
       cargarChat(chats[0].id);
     }
+    reiniciarTemporizadorSueno();
 
     function toggleMenu(abrir) {
       document.getElementById('sidebar').classList.toggle('open', abrir);
@@ -350,8 +390,8 @@
       utterance.pitch = perfil.pitch;
       utterance.rate = perfil.rate;
       utterance.onend = () => {
-        header.classList.remove('speaking');
-        statusText.textContent = 'En línea';
+        ponerEmocion('', 'En línea');
+        reiniciarTemporizadorSueno();
       };
       window.speechSynthesis.speak(utterance);
     }
@@ -366,7 +406,7 @@
       const nuevo = {
         id: Date.now(),
         titulo: 'Nuevo Chat',
-        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI v2.7. En Configuración ahora puedes elegir mi voz clásica, voz de humano o humano mujer.' }]
+        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI v2.8. ¡Ahora tengo nuevas expresiones en mi carita!' }]
       };
       chats.unshift(nuevo);
       guardarChats();
@@ -485,16 +525,6 @@
         titleSpan.textContent = chat.titulo;
 
         const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'del-btn';
-        delBtn.textContent = '✕';
-        delBtn.onclick = (e) => borrarChat(e, chat.id);
-
-        item.appendChild(titleSpan);
-        item.appendChild(delBtn);
-        chatList.appendChild(item);
-      });
-    }
     let imagenBase64 = null;
     let imagenMime = null;
 
@@ -529,6 +559,8 @@
           imagenMime = 'image/jpeg';
           document.getElementById('imgPreview').src = dataUrl;
           document.getElementById('imgPreviewBar').classList.add('active');
+          ponerEmocion('surprised', '¡Ooh, una foto! 📸');
+          reiniciarTemporizadorSueno();
         };
         img.src = e.target.result;
       };
@@ -540,6 +572,9 @@
       imagenMime = null;
       document.getElementById('fileInput').value = '';
       document.getElementById('imgPreviewBar').classList.remove('active');
+      if (!escribiendo && !header.classList.contains('speaking')) {
+        ponerEmocion('', 'En línea');
+      }
     }
 
     function agregarBurbuja(texto, rol, imgUrl = null) {
@@ -594,8 +629,7 @@
       userInput.value = '';
       quitarFoto();
 
-      header.classList.add('thinking');
-      statusText.textContent = 'Pensando...';
+      ponerEmocion('thinking', 'Pensando...');
 
       const chat = chats.find(c => c.id === chatActualId);
       const historial = chat.mensajes.slice(-10, -1).map(m => ({
@@ -626,38 +660,36 @@
         });
 
         const data = await res.json();
-        header.classList.remove('thinking');
 
         if (!res.ok) {
           const msgError = data.error?.message || 'Error desconocido';
           agregarBurbuja('⚠️ Error: ' + msgError, 'bot');
-          statusText.textContent = 'En línea';
+          ponerEmocion('', 'En línea');
         } else {
           let respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || '¡Mis circuitos se quedaron en blanco!';
           respuesta = respuesta.replace(/\*/g, '');
 
-          header.classList.add('speaking');
-          statusText.textContent = 'Hablando...';
+          ponerEmocion('speaking', 'Hablando...');
           agregarBurbuja(respuesta, 'bot');
           guardarMensajeEnHistorial(respuesta, 'bot');
           hablarTexto(respuesta);
 
           setTimeout(() => {
             if (!window.speechSynthesis.speaking) {
-              header.classList.remove('speaking');
-              statusText.textContent = 'En línea';
+              ponerEmocion('', 'En línea');
+              reiniciarTemporizadorSueno();
             }
           }, 3000);
         }
       } catch (err) {
-        header.classList.remove('thinking');
-        statusText.textContent = 'Error de red';
+        ponerEmocion('', 'Error de red');
         agregarBurbuja('⚠️ No pude conectarme. Revisa tu internet.', 'bot');
       } finally {
         escribiendo = false;
         userInput.disabled = false;
         sendBtn.disabled = false;
         userInput.focus();
+        reiniciarTemporizadorSueno();
       }
     }
   </script>
