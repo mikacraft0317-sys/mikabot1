@@ -268,15 +268,15 @@
 
   <!-- Menú Lateral -->
   <div class="sidebar" id="sidebar">
-    <button class="new-chat-btn" onclick="crearNuevoChat()">+ Nuevo Chat</button>
+    <button type="button" class="new-chat-btn" onclick="crearNuevoChat()">+ Nuevo Chat</button>
     <div class="chat-list" id="chatList"></div>
   </div>
 
   <!-- Área Principal -->
   <div class="main-container">
     <div class="robot-header" id="header">
-      <button class="menu-btn" onclick="abrirMenu()">☰ Chats</button>
-      <button class="voice-btn" id="voiceToggle" onclick="alternarVoz()">🔊 Voz: ON</button>
+      <button type="button" class="menu-btn" onclick="abrirMenu()">☰ Chats</button>
+      <button type="button" class="voice-btn" id="voiceToggle" onclick="alternarVoz()">🔊 Voz: ON</button>
       <div class="robot-face">
         <div class="eyes">
           <div class="eye"></div>
@@ -310,27 +310,31 @@
     const overlay = document.getElementById('overlay');
     const chatList = document.getElementById('chatList');
 
-    let conversaciones = JSON.parse(localStorage.getItem('mikabot_conversaciones')) || {};
+    let conversaciones = {};
+    try {
+      conversaciones = JSON.parse(localStorage.getItem('mikabot_conversaciones')) || {};
+    } catch (e) {
+      conversaciones = {};
+    }
+
     let chatActualId = null;
     let vozActiva = true;
 
-    // Funciones del menú móvil
     function abrirMenu() {
       sidebar.classList.add('open');
       overlay.classList.add('active');
     }
+
     function cerrarMenu() {
       sidebar.classList.remove('open');
       overlay.classList.remove('active');
     }
 
-    // Guardar en localStorage
     function guardarEnMemoria() {
       localStorage.setItem('mikabot_conversaciones', JSON.stringify(conversaciones));
       dibujarListaChats();
     }
 
-    // Crear nueva conversación
     function crearNuevoChat() {
       const id = 'chat_' + Date.now();
       conversaciones[id] = {
@@ -343,7 +347,6 @@
       cerrarMenu();
     }
 
-    // Dibujar lista lateral
     function dibujarListaChats() {
       chatList.innerHTML = '';
       const ids = Object.keys(conversaciones).reverse();
