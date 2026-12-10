@@ -46,14 +46,16 @@
     .note-card-header { display: flex; justify-content: space-between; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
     .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 150; }
     .overlay.active { display: block; }
-    .main { flex: 1; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-    .header { background: #1e293b; padding: 20px 15px 12px; text-align: center; border-bottom: 1px solid #334155; position: relative; flex-shrink: 0; }
+    .main { flex: 1; display: column; display: flex; flex-direction: column; height: 100dvh; }
+    .header { background: #1e293b; padding: 20px 15px 12px; text-align: center; border-bottom: 1px solid #334155; position: relative; }
     .menu-btn { position: absolute; top: 12px; left: 12px; background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 10px; cursor: pointer; display: none; }
     .face { width: 85px; height: 65px; background: #020617; border: 3px solid var(--accent); border-radius: 18px; margin: 0 auto 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; transition: all 0.3s ease; }
     .eyes { display: flex; gap: 18px; margin-bottom: 8px; }
     .eye { width: 13px; height: 17px; background: var(--accent); border-radius: 50%; animation: blink 4s infinite; transition: all 0.25s ease; }
     .mouth { width: 22px; height: 7px; border-bottom: 3px solid var(--accent); border-radius: 0 0 12px 12px; transition: all 0.25s ease; }
     .zzz { display: none; position: absolute; top: -12px; right: -16px; font-size: 13px; font-weight: bold; color: var(--accent); animation: floatZzz 1.8s infinite ease-in-out; }
+
+    /* Estados de emociones de MikaBot */
     .thinking .eye { height: 6px; animation: none; }
     .thinking .mouth { border: none; background: var(--accent); width: 11px; height: 11px; border-radius: 50%; }
     .speaking .mouth { border: none; background: var(--accent); width: 18px; height: 13px; border-radius: 50%; animation: talk 0.25s infinite alternate; }
@@ -64,20 +66,22 @@
     .sleeping .eye { width: 15px; height: 3px; border-radius: 2px; animation: none; margin-top: 6px; }
     .sleeping .mouth { border: 2px solid var(--accent); background: transparent; width: 9px; height: 9px; border-radius: 50%; animation: snore 2.2s infinite ease-in-out; }
     .sleeping .zzz { display: block; }
+
     @keyframes talk { 0% { transform: scaleY(0.4); } 100% { transform: scaleY(1.2); } }
     @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
     @keyframes snore { 0%, 100% { transform: scale(0.8); } 50% { transform: scale(1.3); } }
     @keyframes floatZzz { 0% { opacity: 0; transform: translateY(4px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+
     .status { font-size: 12px; color: var(--accent); margin-top: 2px; }
     .chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; white-space: pre-wrap; }
     .msg img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
     .bot { background: #1e293b; align-self: flex-start; }
     .user { background: var(--accent); color: #0f172a; font-weight: 500; align-self: flex-end; }
-    .img-preview-bar { display: none; padding: 8px 15px; background: #1e293b; border-top: 1px solid #334155; align-items: center; gap: 10px; flex-shrink: 0; }
+    .img-preview-bar { display: none; padding: 8px 15px; background: #1e293b; border-top: 1px solid #334155; align-items: center; gap: 10px; }
     .img-preview-bar.active { display: flex; }
     .img-preview-bar img { height: 52px; border-radius: 8px; border: 1px solid var(--accent); }
-    .input-area { display: flex; padding: 10px; background: #1e293b; border-top: 1px solid #334155; gap: 8px; align-items: center; flex-shrink: 0; }
+    .input-area { display: flex; padding: 10px; background: #1e293b; border-top: 1px solid #334155; gap: 8px; align-items: center; }
     .attach-btn { background: #334155; color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 22px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .attach-btn:hover { background: var(--accent); color: #0f172a; }
     input[type="text"]#userInput { flex: 1; padding: 10px 14px; border-radius: 20px; border: none; background: #0f172a; color: #fff; font-size: 16px; outline: none; }
@@ -93,6 +97,7 @@
 <body>
   <div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
 
+  <!-- Menú Lateral -->
   <div class="sidebar" id="sidebar">
     <div class="brand-bar">
       <div class="brand-info">
@@ -118,6 +123,7 @@
     </div>
   </div>
 
+  <!-- Ventana: Mi Cuaderno -->
   <div class="modal" id="modalNotebook" onclick="cerrarModales(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -129,6 +135,7 @@
     </div>
   </div>
 
+  <!-- Ventana: Agregar Cuaderno -->
   <div class="modal" id="modalAddNote" onclick="cerrarModales(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -141,6 +148,7 @@
     </div>
   </div>
 
+  <!-- Ventana: Novedades -->
   <div class="modal" id="modalUpdates" onclick="cerrarModales(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -156,6 +164,7 @@
     </div>
   </div>
 
+  <!-- Ventana: Configuración -->
   <div class="modal" id="modalSettings" onclick="cerrarModales(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -197,6 +206,8 @@
       <button type="button" class="danger-btn" onclick="borrarTodo()">🗑️ Borrar todos los chats</button>
     </div>
   </div>
+
+  <!-- Pantalla Principal -->
   <div class="main">
     <div class="header" id="header">
       <button type="button" class="menu-btn" onclick="toggleMenu(true)">☰</button>
@@ -214,12 +225,14 @@
 
     <div class="chat-box" id="chatBox"></div>
 
+    <!-- Vista previa de foto -->
     <div class="img-preview-bar" id="imgPreviewBar">
       <img id="imgPreview" src="" alt="Vista previa">
       <span style="font-size:12px; color:#cbd5e1; flex:1;">Foto lista para enviar 📸</span>
       <button type="button" class="del-btn" onclick="quitarFoto()">✕</button>
     </div>
 
+    <!-- Barra única de envío con botón + -->
     <form class="input-area" id="chatForm" onsubmit="enviarMensaje(event)">
       <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="seleccionarFoto(event)">
       <button type="button" class="attach-btn" onclick="document.getElementById('fileInput').click()" title="Subir foto">+</button>
@@ -377,9 +390,7 @@
       utterance.pitch = perfil.pitch;
       utterance.rate = perfil.rate;
       utterance.onend = () => {
-        if (header.classList.contains('speaking')) {
-          ponerEmocion('', 'En línea');
-        }
+        ponerEmocion('', 'En línea');
         reiniciarTemporizadorSueno();
       };
       window.speechSynthesis.speak(utterance);
@@ -514,3 +525,173 @@
         titleSpan.textContent = chat.titulo;
 
         const delBtn = document.createElement('button');
+    let imagenBase64 = null;
+    let imagenMime = null;
+
+    function seleccionarFoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        alert('Solo puedes subir archivos de imagen.');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800;
+          let width = img.width;
+          let height = img.height;
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          imagenBase64 = dataUrl.split(',')[1];
+          imagenMime = 'image/jpeg';
+          document.getElementById('imgPreview').src = dataUrl;
+          document.getElementById('imgPreviewBar').classList.add('active');
+          ponerEmocion('surprised', '¡Ooh, una foto! 📸');
+          reiniciarTemporizadorSueno();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function quitarFoto() {
+      imagenBase64 = null;
+      imagenMime = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('imgPreviewBar').classList.remove('active');
+      if (!escribiendo && !header.classList.contains('speaking')) {
+        ponerEmocion('', 'En línea');
+      }
+    }
+
+    function agregarBurbuja(texto, rol, imgUrl = null) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + rol;
+      if (texto) {
+        const span = document.createElement('span');
+        span.textContent = texto;
+        div.appendChild(span);
+      }
+      if (imgUrl && imgUrl.startsWith('data:image/')) {
+        const img = document.createElement('img');
+        img.src = imgUrl;
+        div.appendChild(img);
+      }
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function guardarMensajeEnHistorial(texto, rol) {
+      const chat = chats.find(c => c.id === chatActualId);
+      if (!chat) return;
+      chat.mensajes.push({ rol, texto });
+      if (rol === 'user' && chat.titulo === 'Nuevo Chat') {
+        chat.titulo = texto.slice(0, 25) + (texto.length > 25 ? '...' : '');
+      }
+      guardarChats();
+    }
+
+    async function enviarMensaje(e) {
+      e.preventDefault();
+      if (escribiendo) return;
+
+      const ahora = Date.now();
+      if (ahora - ultimoEnvioMs < 1500) return;
+
+      const texto = userInput.value.trim().slice(0, 1500);
+      if (!texto && !imagenBase64) return;
+
+      ultimoEnvioMs = ahora;
+      escribiendo = true;
+      userInput.disabled = true;
+      sendBtn.disabled = true;
+
+      const textoMostrar = texto || '📸 [Foto enviada]';
+      const previewUrl = imagenBase64 ? document.getElementById('imgPreview').src : null;
+      const fotoActualBase64 = imagenBase64;
+      const fotoActualMime = imagenMime;
+
+      agregarBurbuja(texto, 'user', previewUrl);
+      guardarMensajeEnHistorial(textoMostrar, 'user');
+      userInput.value = '';
+      quitarFoto();
+
+      ponerEmocion('thinking', 'Pensando...');
+
+      const chat = chats.find(c => c.id === chatActualId);
+      const historial = chat.mensajes.slice(-10, -1).map(m => ({
+        role: m.rol === 'user' ? 'user' : 'model',
+        parts: [{ text: m.texto }]
+      }));
+
+      const partesActuales = [];
+      if (texto) partesActuales.push({ text: texto });
+      if (fotoActualBase64) {
+        partesActuales.push({
+          inlineData: { mimeType: fotoActualMime, data: fotoActualBase64 }
+        });
+      }
+      historial.push({ role: 'user', parts: partesActuales });
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: 'Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano. Si te envían una foto, obsérvala con detalle y coméntala con humor de robot. Usa emojis reales (🤖, ⚡, 😂, 🤯), pero NUNCA escribas el nombre de los emojis con palabras ni uses asteriscos.' }]
+            },
+            contents: historial,
+            generationConfig: { maxOutputTokens: 1000, temperature: 0.9 }
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          const msgError = data.error?.message || 'Error desconocido';
+          agregarBurbuja('⚠️ Error: ' + msgError, 'bot');
+          ponerEmocion('', 'En línea');
+        } else {
+          let respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || '¡Mis circuitos se quedaron en blanco!';
+          respuesta = respuesta.replace(/\*/g, '');
+
+          ponerEmocion('speaking', 'Hablando...');
+          agregarBurbuja(respuesta, 'bot');
+          guardarMensajeEnHistorial(respuesta, 'bot');
+          hablarTexto(respuesta);
+
+          setTimeout(() => {
+            if (!window.speechSynthesis.speaking) {
+              ponerEmocion('', 'En línea');
+              reiniciarTemporizadorSueno();
+            }
+          }, 3000);
+        }
+      } catch (err) {
+        ponerEmocion('', 'Error de red');
+        agregarBurbuja('⚠️ No pude conectarme. Revisa tu internet.', 'bot');
+      } finally {
+        escribiendo = false;
+        userInput.disabled = false;
+        sendBtn.disabled = false;
+        userInput.focus();
+        reiniciarTemporizadorSueno();
+      }
+    }
+  </script>
+</body>
+</html>
