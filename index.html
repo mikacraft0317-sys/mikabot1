@@ -56,7 +56,16 @@
       .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
       .menu-btn { display: block; }
-    }
+    }    .search-input { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 13px; margin-bottom: 10px; outline: none; }
+    .search-input:focus { border-color: var(--accent); }
+    .notebook-section { border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b; padding: 10px 0; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .note-field { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
+    .note-textarea { width: 100%; height: 110px; padding: 9px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; resize: none; outline: none; font-family: sans-serif; }
+    .note-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .note-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 13px; }
+    .note-card-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
+    .note-card-body { color: #cbd5e1; white-space: pre-wrap; line-height: 1.4; }
+
   </style>
 </head>
 <body>
@@ -79,14 +88,12 @@
         <span>🚀 Novedades de MikaBot</span>
         <button class="close-modal" onclick="cerrarModales()">✕</button>
       </div>
-      <ul class="update-list">
-        <li><b>v2.2:</b> Corrección de cortes de texto y escritura fluida.</li>
+           <ul class="update-list">
+        <li><b>v2.3:</b> Modo Juegos/Trivias, Superpoderes de Código y Datos Curiosos activados 🎮🧠🌍.</li>
+        <li><b>v2.2:</b> Corrección de cortes de texto, emojis reales y escritura fluida.</li>
         <li><b>v2.1:</b> Nuevos botones de Configuración y Novedades en el menú.</li>
         <li><b>v2.0:</b> Menú lateral para guardar y borrar conversaciones.</li>
-        <li><b>v1.5:</b> Escudo anti-trampas y voz integrada por Mika.</li>
       </ul>
-    </div>
-  </div>
 
   <!-- Ventana: Configuración -->
   <div class="modal" id="modalSettings" onclick="cerrarModales(event)">
