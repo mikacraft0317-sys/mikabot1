@@ -267,7 +267,7 @@
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
       return div;
-    }    function renderizarListaChats() {
+     function renderizarListaChats() {
       chatList.innerHTML = '';
       chats.forEach(chat => {
         const item = document.createElement('div');
@@ -342,7 +342,8 @@
         });
 
         const data = await res.json();
-        const respuesta = data.reply || data.response || data.text || (data.error ? 'Error: ' + data.error : 'Sin respuesta del servidor.');
+        const detalleError = typeof data.error === 'object' ? JSON.stringify(data.error) : data.error;
+        const respuesta = data.reply || data.response || data.text || (detalleError ? 'Error: ' + detalleError : JSON.stringify(data));
 
         hablar(respuesta);
         await escribirProgresivo(burbujaBot, respuesta);
@@ -362,6 +363,3 @@
   </script>
 </body>
 </html>
-
-
- 
