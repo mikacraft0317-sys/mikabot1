@@ -255,7 +255,80 @@
       nuevoChat();
     }
 
-       function renderizarListaChats() {
+          let notas = JSON.parse(localStorage.getItem('mikabot_notas')) || [];
+
+    function abrirCuaderno() {
+      renderizarNotas();
+      abrirModal('modalNotebook');
+    }
+
+    function guardarNota() {
+      const tituloInput = document.getElementById('noteTitle');
+      const contenidoInput = document.getElementById('noteContent');
+      const titulo = tituloInput.value.trim() || 'Apunte sin título';
+      const contenido = contenidoInput.value.trim();
+
+      if (!contenido) return;
+
+      notas.unshift({ id: Date.now(), titulo, contenido });
+      localStorage.setItem('mikabot_notas', JSON.stringify(notas));
+
+      tituloInput.value = '';
+      contenidoInput.value = '';
+      cerrarModales();
+      abrirCuaderno();
+    }
+
+    function borrarNota(id) {
+      notas = notas.filter(n => n.id !== id);
+      localStorage.setItem('mikabot_notas', JSON.stringify(notas));
+      renderizarNotas();
+    }
+
+    function renderizarNotas() {
+      const noteList = document.getElementById('noteList');
+      noteList.innerHTML = '';
+
+      if (notas.length === 0) {
+        noteList.innerHTML = '<div style="color:#94a3b8; font-size:13px; text-align:center; padding:15px;">Aún no tienes apuntes guardados. ¡Crea el primero! 📒</div>';
+        return;
+      }
+
+      notas.forEach(nota => {
+        const card = document.createElement('div');
+        card.className = 'note-card';
+        card.innerHTML = `
+          <div class="note-card-header">
+            <span>${nota.titulo}</span>
+            <button type="button" class="del-btn" onclick="borrarNota(${nota.id})">✕</button>
+          </div>
+          <div class="note-card-body">${nota.contenido}</div>
+        `;
+        noteList.appendChild(card);
+      });
+    }
+
+    function renderizarListaChats() {
+      const filtro = (document.getElementById('searchChat')?.value || '').toLowerCase();
+      chatList.innerHTML = '';
+
+      const chatsFiltrados = chats.filter(chat =>
+        chat.titulo.toLowerCase().includes(filtro) ||
+        chat.mensajes.some(m => m.texto.toLowerCase().includes(filtro))
+      );
+
+      chatsFiltrados.forEach(chat => {
+        const item = document.createElement('div');
+        item.className = 'chat-item' + (chat.id === chatActualId ? ' active' : '');
+        item.onclick = () => cargarChat(chat.id);
+        item.innerHTML = `
+          <span class="chat-title">${chat.titulo}</span>
+          <button type="button" class="del-btn" onclick="borrarChat(event, ${chat.id})">✕</button>
+        `;
+        chatList.appendChild(item);
+      });
+    }
+
       chatList.innerHTML = '';
       chats.forEach(chat => {
         const item = document.createElement('div');
