@@ -267,6 +267,27 @@
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
       return div;
+    }    function renderizarListaChats() {
+      chatList.innerHTML = '';
+      chats.forEach(chat => {
+        const item = document.createElement('div');
+        item.className = 'chat-item' + (chat.id === chatActualId ? ' active' : '');
+        item.onclick = () => cargarChat(chat.id);
+        item.innerHTML = `
+          <span class="chat-title">${chat.titulo}</span>
+          <button type="button" class="del-btn" onclick="borrarChat(event, ${chat.id})">✕</button>
+        `;
+        chatList.appendChild(item);
+      });
+    }
+
+    function agregarBurbuja(texto, rol) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + rol;
+      div.textContent = texto;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
     }
 
     function escribirProgresivo(elemento, textoCompleto) {
@@ -286,35 +307,8 @@
             statusText.textContent = 'En línea';
             resolve();
           }
-        }, 22);
+        }, 20);
       });
-    }
-
-    function generarRespuestaLocal(mensaje) {
-      const msg = mensaje.toLowerCase();
-      if (msg.includes('hola') || msg.includes('buenas') || msg.includes('hey')) {
-        return '¡Hola, campeón! Mis circuitos están al 100% y sin ningún espacio raro hoy. ¿Qué se te ofrece?';
-      }
-      if (msg.includes('quien eres') || msg.includes('quién eres') || msg.includes('nombre')) {
-        return 'Soy MikaBot AI, tu asistente digital con cero paciencia para los errores de código y mucha energía para cotorrear.';
-      }
-      if (msg.includes('error') || msg.includes('fallo') || msg.includes('corto')) {
-        return '¡Cero cortos circuitos por aquí! Ya me calibraron los cables para hablar de corrido.';
-      }
-      if (msg.includes('chiste') || msg.includes('gracioso')) {
-        return '¿Qué le dice un bit a otro? Nos vemos en el bus. ¡Ja! Humor de procesador de última generación.';
-      }
-      if (msg.includes('gracias')) {
-        return '¡De nada! Para eso me programaron, aunque a veces me haga el interesante.';
-      }
-
-      const respuestasGenerales = [
-        '¡Interesante lo que dices! Cuéntame más detalles para procesarlo en mis servidores.',
-        '¡Un corto circuito de la emoción! Mejor dime qué necesitas para ayudarte hoy.',
-        'Mis sensores detectan que tienes una gran idea. ¿Cómo seguimos con eso?',
-        '¡Suerte con eso, campeón! Aquí sigo sin moverme para seguir cotorreando.'
-      ];
-      return respuestasGenerales[Math.floor(Math.random() * respuestasGenerales.length)];
     }
 
     async function enviarMensaje(e) {
@@ -340,19 +334,34 @@
       statusText.textContent = 'Pensando...';
       const burbujaBot = agregarBurbuja('', 'bot');
 
-      setTimeout(async () => {
-        const respuesta = generarRespuestaLocal(texto);
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mensajes: chat.mensajes, message: texto })
+        });
+
+        const data = await res.json();
+        const respuesta = data.reply || data.response || data.text || (data.error ? 'Error: ' + data.error : 'Sin respuesta del servidor.');
+
         hablar(respuesta);
         await escribirProgresivo(burbujaBot, respuesta);
         chat.mensajes.push({ rol: 'bot', texto: respuesta });
         guardarChats();
-
+      } catch (err) {
+        header.classList.remove('thinking', 'speaking');
+        statusText.textContent = 'En línea';
+        burbujaBot.textContent = '¡Ups! Error de conexión: ' + err.message;
+      } finally {
         escribiendo = false;
         userInput.disabled = false;
         sendBtn.disabled = false;
         userInput.focus();
-      }, 450);
+      }
     }
   </script>
 </body>
 </html>
+
+
+ 
