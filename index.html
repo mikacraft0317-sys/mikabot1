@@ -1,771 +1,914 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>MikaBot AI</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MikaBot v2.8 - Edición Creador</title>
   <style>
-    :root { --accent: #38bdf8; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body { background: #0f172a; color: #f8fafc; display: flex; height: 100dvh; overflow: hidden; }
-    .sidebar { width: 250px; background: #020617; border-right: 1px solid #334155; display: flex; flex-direction: column; padding: 12px; z-index: 200; transition: transform 0.3s; }
-    .brand-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 12px; margin-bottom: 10px; border-bottom: 1px solid #1e293b; }
-    .brand-info { display: flex; align-items: center; gap: 9px; }
-    .brand-icon { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: #0f172a; font-weight: bold; font-size: 16px; display: flex; align-items: center; justify-content: center; }
-    .brand-name { font-size: 19px; font-weight: bold; letter-spacing: 0.5px; color: #f8fafc; }
-    .close-sidebar-btn { background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; display: none; }
-    .new-btn { background: var(--accent); color: #0f172a; border: none; padding: 10px; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 8px; }
-    .search-input { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 13px; margin-bottom: 10px; outline: none; }
-    .notebook-section { border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b; padding: 8px 0; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-    .chat-item { display: flex; justify-content: space-between; align-items: center; padding: 9px; background: #1e293b; border-radius: 8px; cursor: pointer; font-size: 13px; }
-    .chat-item.active { background: #334155; border: 1px solid var(--accent); }
-    .chat-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-    .del-btn { background: none; border: none; color: #f87171; cursor: pointer; padding: 2px 6px; }
-    .sidebar-footer { border-top: 1px solid #1e293b; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .footer-btn { background: #1e293b; color: #e2e8f0; border: none; padding: 10px; border-radius: 8px; text-align: left; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
-    .footer-btn:hover { background: #334155; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 300; justify-content: center; align-items: center; padding: 15px; }
-    .modal.active { display: flex; }
-    .modal-box { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 16px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
-    .close-modal { background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; }
-    .setting-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-    .voice-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .voice-list { display: flex; flex-direction: column; gap: 6px; }
-    .voice-option { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 9px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; text-align: left; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-    .voice-option.active { border-color: var(--accent); background: #334155; color: #fff; }
-    .colors { display: flex; gap: 8px; }
-    .color-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
-    .danger-btn { background: #ef4444; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-    .update-list { font-size: 13px; line-height: 1.5; color: #cbd5e1; padding-left: 18px; }
-    .note-field, .note-textarea { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
-    .note-textarea { height: 100px; resize: none; }
-    .note-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .note-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 13px; }
-    .note-card-header { display: flex; justify-content: space-between; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
-    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 150; }
-    .overlay.active { display: block; }
-    .main { flex: 1; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-    .header { background: #1e293b; padding: 20px 15px 12px; text-align: center; border-bottom: 1px solid #334155; position: relative; flex-shrink: 0; }
-    .menu-btn { position: absolute; top: 12px; left: 12px; background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 10px; cursor: pointer; display: none; }
-    .face { width: 85px; height: 65px; background: #020617; border: 3px solid var(--accent); border-radius: 18px; margin: 0 auto 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; transition: all 0.3s ease; }
-    .eyes { display: flex; gap: 18px; margin-bottom: 8px; }
-    .eye { width: 13px; height: 17px; background: var(--accent); border-radius: 50%; animation: blink 4s infinite; transition: all 0.25s ease; }
-    .mouth { width: 22px; height: 7px; border-bottom: 3px solid var(--accent); border-radius: 0 0 12px 12px; transition: all 0.25s ease; }
-    .zzz { display: none; position: absolute; top: -12px; right: -16px; font-size: 13px; font-weight: bold; color: var(--accent); animation: floatZzz 1.8s infinite ease-in-out; }
-    .thinking .eye { height: 6px; animation: none; }
-    .thinking .mouth { border: none; background: var(--accent); width: 11px; height: 11px; border-radius: 50%; }
-    .speaking .mouth { border: none; background: var(--accent); width: 18px; height: 13px; border-radius: 50%; animation: talk 0.25s infinite alternate; }
-    .surprised .face { transform: scale(1.06); }
-    .surprised .eye { width: 17px; height: 21px; animation: none; box-shadow: 0 0 8px var(--accent); }
-    .surprised .mouth { border: 3px solid var(--accent); background: transparent; width: 15px; height: 15px; border-radius: 50%; }
-    .sleeping .face { opacity: 0.75; }
-    .sleeping .eye { width: 15px; height: 3px; border-radius: 2px; animation: none; margin-top: 6px; }
-    .sleeping .mouth { border: 2px solid var(--accent); background: transparent; width: 9px; height: 9px; border-radius: 50%; animation: snore 2.2s infinite ease-in-out; }
-    .sleeping .zzz { display: block; }
-    @keyframes talk { 0% { transform: scaleY(0.4); } 100% { transform: scaleY(1.2); } }
-    @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
-    @keyframes snore { 0%, 100% { transform: scale(0.8); } 50% { transform: scale(1.3); } }
-    @keyframes floatZzz { 0% { opacity: 0; transform: translateY(4px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
-    .status { font-size: 12px; color: var(--accent); margin-top: 2px; }
-    .chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; white-space: pre-wrap; }
-    .msg img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
-    .bot { background: #1e293b; align-self: flex-start; }
-    .user { background: var(--accent); color: #0f172a; font-weight: 500; align-self: flex-end; }
-    .img-preview-bar { display: none; padding: 8px 15px; background: #1e293b; border-top: 1px solid #334155; align-items: center; gap: 10px; flex-shrink: 0; }
-    .img-preview-bar.active { display: flex; }
-    .img-preview-bar img { height: 52px; border-radius: 8px; border: 1px solid var(--accent); }
-    .input-area { display: flex; padding: 10px; background: #1e293b; border-top: 1px solid #334155; gap: 8px; align-items: center; flex-shrink: 0; }
-    .attach-btn { background: #334155; color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 22px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .attach-btn:hover { background: var(--accent); color: #0f172a; }
-    input[type="text"]#userInput { flex: 1; padding: 10px 14px; border-radius: 20px; border: none; background: #0f172a; color: #fff; font-size: 16px; outline: none; }
-    button[type="submit"] { background: var(--accent); color: #0f172a; border: none; padding: 10px 18px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+    :root {
+      --bg-dark: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.4);
+      --creator-gold: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Barra Lateral (Historial de Conversaciones) */
+    .sidebar {
+      width: 270px;
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+      transition: transform 0.3s ease;
+      z-index: 20;
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .btn-new-chat {
+      width: 100%;
+      padding: 10px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px var(--primary-glow);
+      transition: transform 0.15s;
+    }
+
+    .btn-new-chat:hover {
+      transform: translateY(-1px);
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      margin-top: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      padding: 10px;
+      background-color: var(--bg-card);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+    }
+
+    .history-item.active, .history-item:hover {
+      border-color: var(--primary);
+      color: var(--text-main);
+    }
+
+    .history-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .btn-del-chat {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    /* Contenedor Principal */
+    .main-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: relative;
+    }
+
+    /* Cabecera y Cara del Robot */
+    .top-bar {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bot-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Cara Azul Animada de MikaBot */
+    .robot-face {
+      width: 48px;
+      height: 48px;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #0369a1);
+      border-radius: 14px;
+      border: 2px solid #7dd3fc;
+      box-shadow: 0 0 15px var(--primary-glow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .robot-eyes {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .eye {
+      width: 9px;
+      height: 9px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #fff;
+      animation: blink 4s infinite;
+    }
+
+    .robot-mouth {
+      width: 18px;
+      height: 5px;
+      border-bottom: 2.5px solid #ffffff;
+      border-radius: 0 0 10px 10px;
+      transition: all 0.2s;
+    }
+
+    .robot-face.talking .robot-mouth {
+      height: 8px;
+      background-color: #fff;
+      border-radius: 50%;
+      animation: talk 0.25s infinite alternate;
+    }
+
+    @keyframes blink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.1); }
+    }
+
+    @keyframes talk {
+      from { transform: scaleY(0.4); }
+      to { transform: scaleY(1.2); }
+    }
+
+    .bot-info h1 {
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-version {
+      font-size: 0.72rem;
+      background-color: #0284c7;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .badge-creator {
+      font-size: 0.72rem;
+      background-color: rgba(251, 191, 36, 0.2);
+      color: var(--creator-gold);
+      border: 1px solid var(--creator-gold);
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .badge-creator.active {
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-tool {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+
+    .btn-tool:hover {
+      background-color: #283548;
+      border-color: var(--primary);
+    }
+    /* Área de Mensajes */
+    .chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .message {
+      max-width: 78%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      word-wrap: break-word;
+      position: relative;
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.creator-msg {
+      border: 1px solid var(--creator-gold);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.15);
+    }
+
+    /* Barra de Entrada */
+    .input-area {
+      background-color: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input-area input {
+      flex: 1;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .input-area input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-send {
+      background-color: var(--primary);
+      color: #0f172a;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-send:hover {
+      opacity: 0.9;
+    }
+
+    /* Ventanas Modales (Cuaderno, Voces y Seguridad Creador) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 90%;
+      max-width: 480px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-body textarea, .modal-body select, .modal-body input {
+      width: 100%;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .modal-body textarea {
+      height: 160px;
+      resize: vertical;
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background-color: var(--success);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
     @media (max-width: 768px) {
-      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); }
-      .menu-btn { display: block; }
-      .close-sidebar-btn { display: block; }
+      .sidebar {
+        position: fixed;
+        height: 100%;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
     }
   </style>
 </head>
 <body>
-  <div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
 
-  <div class="sidebar" id="sidebar">
-    <div class="brand-bar">
-      <div class="brand-info">
-        <div class="brand-icon">🤖</div>
-        <span class="brand-name">Mika</span>
-      </div>
-      <button type="button" class="close-sidebar-btn" onclick="toggleMenu(false)">✕</button>
+  <!-- Barra Lateral de Historial -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <strong>Historial Guardado</strong>
+      <button class="btn-close" onclick="toggleSidebar()">✕</button>
     </div>
+    <button class="btn-new-chat" onclick="createNewChat()">+ Nueva Conversación</button>
+    <div class="history-list" id="historyList"></div>
+  </aside>
 
-    <button type="button" class="new-btn" onclick="nuevoChat()">+ Nuevo Chat</button>
-    <input type="text" class="search-input" id="searchChat" placeholder="🔍 Buscar conversaciones..." oninput="renderizarListaChats()">
-
-    <div class="notebook-section">
-      <button type="button" class="footer-btn" onclick="abrirCuaderno()">📒 Mi Cuaderno</button>
-      <button type="button" class="footer-btn" onclick="abrirModal('modalAddNote')">➕ Agregar Cuaderno</button>
-    </div>
-
-    <div class="chat-list" id="chatList"></div>
-
-    <div class="sidebar-footer">
-      <button type="button" class="footer-btn" onclick="abrirModal('modalUpdates')">🆕 Ver nuevas actualizaciones</button>
-      <button type="button" class="footer-btn" onclick="abrirModal('modalSettings')">⚙️ Configuración</button>
-    </div>
-  </div>
-
-  <div class="modal" id="modalNotebook" onclick="cerrarModales(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <span>📒 Mi Cuaderno</span>
-        <button class="close-modal" onclick="cerrarModales()">✕</button>
-      </div>
-      <div class="note-list" id="noteList"></div>
-      <button type="button" class="new-btn" style="margin-bottom:0;" onclick="cerrarModales(); abrirModal('modalAddNote')">➕ Crear nueva nota</button>
-    </div>
-  </div>
-
-  <div class="modal" id="modalAddNote" onclick="cerrarModales(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <span>➕ Nuevo Cuaderno / Nota</span>
-        <button class="close-modal" onclick="cerrarModales()">✕</button>
-      </div>
-      <input type="text" class="note-field" id="noteTitle" placeholder="Título del cuaderno (ej. Ideas, Tareas...)" maxlength="60">
-      <textarea class="note-textarea" id="noteContent" placeholder="Escribe aquí tus apuntes..." maxlength="2000"></textarea>
-      <button type="button" class="new-btn" style="margin-bottom:0;" onclick="guardarNota()">💾 Guardar en Mi Cuaderno</button>
-    </div>
-  </div>
-
-  <div class="modal" id="modalUpdates" onclick="cerrarModales(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <span>🚀 Novedades de MikaBot</span>
-        <button class="close-modal" onclick="cerrarModales()">✕</button>
-      </div>
-      <ul class="update-list">
-        <li><b>v2.8:</b> ¡Modo Programador con botón <b>Copiar</b> 💻, reconoce a <b>Mika</b> como su creador y nuevas emociones (sorpresa 😮 y sueño 😴)!</li>
-        <li><b>v2.7:</b> Identidad <b>Mika</b> en el menú, selector de 3 voces en Configuración y escudo de seguridad 🛡️🎙️.</li>
-        <li><b>v2.5:</b> Subida de fotos con botón <b>+</b> para que MikaBot vea imágenes 📸.</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="modal" id="modalSettings" onclick="cerrarModales(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <span>⚙️ Configuración</span>
-        <button class="close-modal" onclick="cerrarModales()">✕</button>
-      </div>
-
-      <div class="voice-box">
-        <div class="setting-row">
-          <span>🎙️ Voz de MikaBot</span>
-          <button type="button" class="footer-btn" style="padding:6px 10px;" id="voiceBtn" onclick="toggleVoz()">🔊 Activada</button>
+  <!-- Panel Principal -->
+  <main class="main-container">
+    <header class="top-bar">
+      
+        <button class="btn-tool" onclick="toggleSidebar()">☰</button>
+        <div class="robot-face" id="robotFace">
+          <div class="robot-eyes">
+            <div class="eye"></div>
+            <div class="eye"></div>
+          </div>
+          <div class="robot-mouth"></div>
         </div>
-        <div class="voice-list">
-          <button type="button" class="voice-option" id="voz-normal" onclick="cambiarTipoVoz('normal')">
-            <span>🤖 MikaBot (De siempre)</span>
-            <span style="font-size:11px; color:#94a3b8;">Ágil</span>
-          </button>
-          <button type="button" class="voice-option" id="voz-hombre" onclick="cambiarTipoVoz('hombre')">
-            <span>👨 Voz Humano</span>
-            <span style="font-size:11px; color:#94a3b8;">Hombre</span>
-          </button>
-          <button type="button" class="voice-option" id="voz-mujer" onclick="cambiarTipoVoz('mujer')">
-            <span>👩 Humano Mujer</span>
-            <span style="font-size:11px; color:#94a3b8;">Mujer</span>
-          </button>
+        <div class="bot-info">
+          <h1>
+            MikaBot
+            <span class="badge-version">v2.8</span>
+            <span class="badge-creator" id="creatorBadge">👑 Creador Verificado</span>
+          </h1>
+          <small id="statusText" style="color: var(--text-muted);">En línea • Memoria Local Activa</small>
         </div>
       </div>
 
-      <div class="setting-row">
-        <span>Color del Robot</span>
-        <div class="colors">
-          <div class="color-dot" style="background:#38bdf8" onclick="cambiarColor('#38bdf8')"></div>
-          <div class="color-dot" style="background:#34d399" onclick="cambiarColor('#34d399')"></div>
-          <div class="color-dot" style="background:#c084fc" onclick="cambiarColor('#c084fc')"></div>
-          <div class="color-dot" style="background:#fb7185" onclick="cambiarColor('#fb7185')"></div>
-        </div>
+      <div class="top-actions">
+        <button class="btn-tool" onclick="openModal('notebookModal')">📓 Cuaderno</button>
+        <button class="btn-tool" onclick="openModal('voiceModal')">🔊 Voz</button>
+        <button class="btn-tool" onclick="openModal('securityModal')">🛡️ Creador</button>
       </div>
+    </header>
 
-      <button type="button" class="danger-btn" onclick="borrarTodo()">🗑️ Borrar todos los chats</button>
+    <section class="chat-box" id="chatBox"></section>
+
+    <footer class="input-area">
+      <input type="text" id="userInput" placeholder="Escribe un mensaje a MikaBot..." autocomplete="off" />
+      <button class="btn-send" id="sendBtn" onclick="sendMessage()">Enviar</button>
+    </footer>
+  </main>
+
+  <!-- Modal Cuaderno -->
+  <div class="modal-overlay" id="notebookModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📓 Cuaderno de Notas de MikaBot</h3>
+        <button class="btn-close" onclick="closeModal('notebookModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <small style="color: var(--text-muted);">Guarda apuntes, ideas o comandos secretos aquí. Se guardan automáticamente.</small>
+        <textarea id="notebookText" placeholder="Escribe tus notas aquí..."></textarea>
+        <button class="btn-save" onclick="saveNotebook()">Guardar Notas</button>
+      </div>
     </div>
   </div>
 
-  <div class="main">
-    <div class="header" id="header">
-      <button type="button" class="menu-btn" onclick="toggleMenu(true)">☰</button>
-      <div class="face">
-        <span class="zzz">zZ</span>
-        <div class="eyes">
-          <div class="eye"></div>
-          <div class="eye"></div>
-        </div>
-        <div class="mouth"></div>
+  <!-- Modal Sistema de Voces -->
+  <div class="modal-overlay" id="voiceModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔊 Configuración de Voz</h3>
+        <button class="btn-close" onclick="closeModal('voiceModal')">✕</button>
       </div>
-      <div style="font-weight:bold; font-size:17px;">MikaBot AI</div>
-      <div class="status" id="status">En línea</div>
+      <div class="modal-body">
+        <label><input type="checkbox" id="voiceEnabled" checked /> Activar voz de MikaBot</label>
+        <label>Seleccionar Voz:</label>
+        <select id="voiceSelect"></select>
+        <label>Tono (Pitch): <span id="pitchVal">1.1</span></label>
+        <input type="range" id="voicePitch" min="0.5" max="1.8" step="0.1" value="1.1" />
+        <label>Velocidad (Rate): <span id="rateVal">1.0</span></label>
+        <input type="range" id="voiceRate" min="0.6" max="1.6" step="0.1" value="1.0" />
+        <button class="btn-save" onclick="testVoice()">Probar Voz</button>
+      </div>
     </div>
+  </div>
 
-    <div class="chat-box" id="chatBox"></div>
-
-    <div class="img-preview-bar" id="imgPreviewBar">
-      <img id="imgPreview" src="" alt="Vista previa">
-      <span style="font-size:12px; color:#cbd5e1; flex:1;">Foto lista para enviar 📸</span>
-      <button type="button" class="del-btn" onclick="quitarFoto()">✕</button>
+  <!-- Modal Seguridad y Reconocimiento del Creador -->
+  <div class="modal-overlay" id="securityModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🛡️ Panel de Reconocimiento del Creador</h3>
+        <button class="btn-close" onclick="closeModal('securityModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          Introduce tu llave maestra para que MikaBot te reconozca oficialmente como su creador (Clave por defecto: <strong>mika2026</strong>).
+        </p>
+        <input type="text" id="creatorNameInput" placeholder="Tu nombre o apodo de Creador" />
+        <input type="password" id="creatorKeyInput" placeholder="Llave maestra del creador" />
+        <button class="btn-save" onclick="verifyCreator()">Verificar Identidad</button>
+      </div>
     </div>
-
-    <form class="input-area" id="chatForm" onsubmit="enviarMensaje(event)">
-      <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="seleccionarFoto(event)">
-      <button type="button" class="attach-btn" onclick="document.getElementById('fileInput').click()" title="Subir foto">+</button>
-      <input type="text" id="userInput" placeholder="Escríbeme algo o sube una foto..." autocomplete="off" maxlength="1500">
-      <button type="submit" id="sendBtn">Enviar</button>
-    </form>
   </div>
   <script>
-    let chats = JSON.parse(localStorage.getItem('mikabot_chats')) || [];
-    let notas = JSON.parse(localStorage.getItem('mikabot_notas')) || [];
-    let chatActualId = null;
-    let vozActiva = JSON.parse(localStorage.getItem('mikabot_voz')) ?? true;
-    let tipoVoz = localStorage.getItem('mikabot_tipo_voz') || 'normal';
-    let vocesSistema = [];
-    let escribiendo = false;
-    let ultimoEnvioMs = 0;
-    let timerSueno = null;
-
-    const PERFILES_VOZ = {
-      normal: { pitch: 1.15, rate: 1.05, prueba: '¡Hola! Soy MikaBot con mi voz amigable de siempre.' },
-      hombre: { pitch: 0.90, rate: 1.00, prueba: 'Hola, esta es mi voz humana de hombre.' },
-      mujer:  { pitch: 1.15, rate: 1.02, prueba: 'Hola, esta es mi voz humana de mujer.' }
+    // Estado Global de MikaBot v2.8
+    const STORAGE_KEYS = {
+      CHATS: 'mikabot_v28_chats',
+      ACTIVE_ID: 'mikabot_v28_active_chat',
+      NOTEBOOK: 'mikabot_v28_notebook',
+      CREATOR: 'mikabot_v28_creator_profile',
+      VOICE: 'mikabot_v28_voice_settings'
     };
 
-    function cargarVoces() {
-      if ('speechSynthesis' in window) {
-        vocesSistema = window.speechSynthesis.getVoices();
-      }
-    }
-    cargarVoces();
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = cargarVoces;
-    }
+    const MASTER_KEY = 'mika2026';
 
-    function elegirVozSistema(genero) {
-      const vocesEs = vocesSistema.filter(v => v.lang.toLowerCase().includes('es'));
-      if (vocesEs.length === 0) return null;
+    let chats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHATS)) || [];
+    let activeChatId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) || null;
+    let creatorProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.CREATOR)) || {
+      isVerified: false,
+      name: 'Creador'
+    };
 
-      if (genero === 'hombre') {
-        return vocesEs.find(v => /pablo|jorge|diego|raul|raúl|carlos|alonso|juan|antonio|male|hombre/i.test(v.name)) || vocesEs[0];
-      }
-      if (genero === 'mujer') {
-        return vocesEs.find(v => /helena|laura|sabina|paulina|monica|mónica|sofia|sofía|elena|carmen|female|mujer/i.test(v.name)) || vocesEs[vocesEs.length - 1];
-      }
-      return null;
-    }
+    let availableVoices = [];
 
-    const chatBox = document.getElementById('chatBox');
-    const chatList = document.getElementById('chatList');
-    const userInput = document.getElementById('userInput');
-    const sendBtn = document.getElementById('sendBtn');
-    const header = document.getElementById('header');
-    const statusText = document.getElementById('status');
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      loadNotebook();
+      initVoices();
+      updateCreatorUI();
 
-    function ponerEmocion(emocion, textoEstado) {
-      header.classList.remove('thinking', 'speaking', 'surprised', 'sleeping');
-      if (emocion) header.classList.add(emocion);
-      if (textoEstado) statusText.textContent = textoEstado;
-    }
-
-    function reiniciarTemporizadorSueno() {
-      clearTimeout(timerSueno);
-      if (header.classList.contains('sleeping')) {
-        if (typeof imagenBase64 !== 'undefined' && imagenBase64) {
-          ponerEmocion('surprised', '¡Ooh, una foto! 📸');
-        } else {
-          ponerEmocion('', 'En línea');
+      if (chats.length === 0) {
+        createNewChat();
+      } else {
+        if (!activeChatId || !chats.some(c => c.id === activeChatId)) {
+          activeChatId = chats[0].id;
         }
+        renderHistory();
+        renderMessages();
       }
-      timerSueno = setTimeout(() => {
-        if (!escribiendo && !header.classList.contains('speaking')) {
-          ponerEmocion('sleeping', 'Zzz... Durmiendo 😴');
-        }
-      }, 60000);
-    }
 
-    ['pointerdown', 'keydown', 'input'].forEach(ev => {
-      document.addEventListener(ev, reiniciarTemporizadorSueno, { passive: true });
+      document.getElementById('userInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+      });
+
+      document.getElementById('voicePitch').addEventListener('input', (e) => {
+        document.getElementById('pitchVal').textContent = e.target.value;
+      });
+
+      document.getElementById('voiceRate').addEventListener('input', (e) => {
+        document.getElementById('rateVal').textContent = e.target.value;
+      });
     });
 
-    const colorGuardado = localStorage.getItem('mikabot_color');
-    if (colorGuardado && /^#[0-9a-fA-F]{6}$/.test(colorGuardado)) {
-      document.documentElement.style.setProperty('--accent', colorGuardado);
-    }
-    actualizarBotonVoz();
-    actualizarUIvoces();
-
-    if (chats.length === 0) {
-      nuevoChat();
-    } else {
-      cargarChat(chats[0].id);
-    }
-    reiniciarTemporizadorSueno();
-
-    function toggleMenu(abrir) {
-      document.getElementById('sidebar').classList.toggle('open', abrir);
-      document.getElementById('overlay').classList.toggle('active', abrir);
+    // Control de Barra Lateral y Modales
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
     }
 
-    function abrirModal(id) {
-      toggleMenu(false);
-      document.getElementById(id).classList.add('active');
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
     }
 
-    function cerrarModales(e) {
-      if (!e || e.target.classList.contains('modal')) {
-        document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
-      }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
     }
 
-    function cambiarColor(color) {
-      if (!/^#[0-9a-fA-F]{6}$/.test(color)) return;
-      document.documentElement.style.setProperty('--accent', color);
-      localStorage.setItem('mikabot_color', color);
+    // Sistema de Cuaderno Local
+    function loadNotebook() {
+      const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '';
+      document.getElementById('notebookText').value = savedNotes;
     }
 
-    function toggleVoz() {
-      vozActiva = !vozActiva;
-      localStorage.setItem('mikabot_voz', JSON.stringify(vozActiva));
-      actualizarBotonVoz();
-      if (!vozActiva) window.speechSynthesis.cancel();
+    function saveNotebook() {
+      const text = document.getElementById('notebookText').value;
+      localStorage.setItem(STORAGE_KEYS.NOTEBOOK, text);
+      closeModal('notebookModal');
+      addBotMessage('He guardado tus apuntes en mi memoria local, ' + getHonorific() + '.');
     }
 
-    function actualizarBotonVoz() {
-      document.getElementById('voiceBtn').textContent = vozActiva ? '🔊 Activada' : '🔇 Silenciada';
-    }
+    // Sistema de Voces (Web Speech API)
+    function initVoices() {
+      const populate = () => {
+        availableVoices = speechSynthesis.getVoices();
+        const select = document.getElementById('voiceSelect');
+        select.innerHTML = '';
 
-    function actualizarUIvoces() {
-      document.querySelectorAll('.voice-option').forEach(btn => btn.classList.remove('active'));
-      const activo = document.getElementById('voz-' + tipoVoz);
-      if (activo) activo.classList.add('active');
-    }
+        const spanishVoices = availableVoices.filter(v => v.lang.toLowerCase().includes('es'));
+        const listToUse = spanishVoices.length > 0 ? spanishVoices : availableVoices;
 
-    function cambiarTipoVoz(nuevoTipo) {
-      if (!PERFILES_VOZ[nuevoTipo]) return;
-      tipoVoz = nuevoTipo;
-      localStorage.setItem('mikabot_tipo_voz', tipoVoz);
-      actualizarUIvoces();
-      if (vozActiva) {
-        hablarTexto(PERFILES_VOZ[tipoVoz].prueba);
-      }
-    }
-
-    function hablarTexto(texto) {
-      if (!vozActiva || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const limpio = texto.replace(/[*#_`~]/g, '').replace(/\p{Extended_Pictographic}/gu, '');
-      const utterance = new SpeechSynthesisUtterance(limpio);
-      const perfil = PERFILES_VOZ[tipoVoz] || PERFILES_VOZ.normal;
-
-      utterance.lang = 'es-ES';
-      const vozElegida = elegirVozSistema(tipoVoz);
-      if (vozElegida) utterance.voice = vozElegida;
-
-      utterance.pitch = perfil.pitch;
-      utterance.rate = perfil.rate;
-      utterance.onend = () => {
-        if (header.classList.contains('speaking')) {
-          ponerEmocion('', 'En línea');
-        }
-        reiniciarTemporizadorSueno();
-      };
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function guardarChats() {
-      localStorage.setItem('mikabot_chats', JSON.stringify(chats));
-      renderizarListaChats();
-    }
-
-    function nuevoChat() {
-      if (escribiendo) return;
-      const nuevo = {
-        id: Date.now(),
-        titulo: 'Nuevo Chat',
-        mensajes: [{ rol: 'bot', texto: '¡Qué onda, Mika! 🤖⚡ Soy MikaBot AI v2.8.creado por mika tambien conocido como {mikacraft}  ¡estoy Listo para chatear, ver fotos  contigo!' }]
-      };
-      chats.unshift(nuevo);
-      guardarChats();
-      cargarChat(nuevo.id);
-      toggleMenu(false);
-    }
-
-    function cargarChat(id) {
-      if (escribiendo) return;
-      chatActualId = id;
-      const chat = chats.find(c => c.id === id);
-      if (!chat) return;
-      chatBox.innerHTML = '';
-      chat.mensajes.forEach(m => agregarBurbuja(m.texto, m.rol));
-      renderizarListaChats();
-       try {
-        const res = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: 'Eres MikaBot, un robot buena onda. Tu creador se llama Mika. Hablas en español casual. Usa emojis reales, nunca palabras.' }]
-            },
-            contents: historial,
-            generationConfig: { maxOutputTokens: 2048, temperature: 0.8 }
-          })
+        listToUse.forEach((voice) => {
+          const option = document.createElement('option');
+          option.value = voice.name;
+          option.textContent = `${voice.name} (${voice.lang})`;
+          select.appendChild(option);
         });
+      };
 
-        const data = await res.json();
-
-        if (!res.ok) {
-          agregarBurbuja('⚠️ Error: ' + (data.error?.message || 'Error'), 'bot');
-          ponerEmocion('', 'En línea');
-        } else {
-          const respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || '¡Mis circuitos se quedaron en blanco!';
-          const textoParaHablar = respuesta.replace(/```[\s\(\S\)]*?```/g, 'Aquí tienes el código listo para copiar.');
-
-          ponerEmocion('speaking', 'Hablando...');
-          agregarBurbuja(respuesta, 'bot');
-          guardarMensajeEnHistorial(respuesta, 'bot');
-          hablarTexto(textoParaHablar);
-
-          setTimeout(() => {
-            if (!window.speechSynthesis.speaking) {
-              ponerEmocion('', 'En línea');
-              reiniciarTemporizadorSueno();
-            }
-          }, 3000);
-        }
-      } catch (err) {
-        ponerEmocion('', 'Error de red');
-        agregarBurbuja('⚠️ No pude conectarme. Revisa tu internet.', 'bot');
-      } finally {
-        escribiendo = false;
-        userInput.disabled = false;
-        sendBtn.disabled = false;
-        userInput.focus();
-        reiniciarTemporizadorSueno();
+      populate();
+      if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populate;
       }
     }
-  </script>
-</body>
-</html>
-Usa el código con precauci
-      toggleMenu(false);
+
+    function speakText(text) {
+      const enabled = document.getElementById('voiceEnabled').checked;
+      if (!enabled || !('speechSynthesis' in window)) return;
+
+      speechSynthesis.cancel();
+      const cleanText = text.replace(/[*_#👑🤖🛡️📓🔊]/g, '');
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+
+      const selectedName = document.getElementById('voiceSelect').value;
+      const chosenVoice = availableVoices.find(v => v.name === selectedName);
+      if (chosenVoice) utterance.voice = chosenVoice;
+
+      utterance.pitch = parseFloat(document.getElementById('voicePitch').value) || 1.1;
+      utterance.rate = parseFloat(document.getElementById('voiceRate').value) || 1.0;
+
+      const face = document.getElementById('robotFace');
+      utterance.onstart = () => face.classList.add('talking');
+      utterance.onend = () => face.classList.remove('talking');
+      utterance.onerror = () => face.classList.remove('talking');
+
+      speechSynthesis.speak(utterance);
     }
 
-    function borrarChat(e, id) {
+    function testVoice() {
+      speakText(`Hola ${getHonorific()}, mi sistema de voz en la versión 2.8 funciona perfectamente.`);
+    }
+
+    // Sistema de Reconocimiento del Creador
+    function verifyCreator() {
+      const nameInput = document.getElementById('creatorNameInput').value.trim();
+      const keyInput = document.getElementById('creatorKeyInput').value.trim();
+
+      if (keyInput === MASTER_KEY) {
+        creatorProfile = {
+          isVerified: true,
+          name: nameInput || 'Creador'
+        };
+        localStorage.setItem(STORAGE_KEYS.CREATOR, JSON.stringify(creatorProfile));
+        updateCreatorUI();
+        closeModal('securityModal');
+
+        const welcomeCreator = `👑 ¡Identidad confirmada! Mis circuitos te reconocen oficialmente como mi único creador y arquitecto, **${creatorProfile.name}**. Todos mis sistemas de MikaBot v2.8 están bajo tu mando directo.`;
+        addBotMessage(welcomeCreator, true);
+      } else {
+        alert('Llave maestra incorrecta. Acceso denegado al núcleo de creador.');
+      }
+    }
+
+    function updateCreatorUI() {
+      const badge = document.getElementById('creatorBadge');
+      const statusText = document.getElementById('statusText');
+
+      if (creatorProfile.isVerified) {
+        badge.classList.add('active');
+        badge.textContent = `👑 Creador: ${creatorProfile.name}`;
+        statusText.textContent = `Modo Creador Activo • Sirviendo a ${creatorProfile.name}`;
+        document.getElementById('creatorNameInput').value = creatorProfile.name;
+      } else {
+        badge.classList.remove('active');
+        statusText.textContent = 'En línea • Memoria Local Activa';
+      }
+    }
+
+    function getHonorific() {
+      return creatorProfile.isVerified ? `mi creador ${creatorProfile.name}` : 'amigo';
+    }
+
+    // Gestión de Historial de Conversaciones
+    function createNewChat() {
+      const newChat = {
+        id: 'chat_' + Date.now(),
+        title: 'Nueva conversación',
+        messages: []
+      };
+
+      chats.unshift(newChat);
+      activeChatId = newChat.id;
+      saveChats();
+      renderHistory();
+      renderMessages();
+
+      const greeting = creatorProfile.isVerified
+        ? `🤖 ¡Saludos, **${creatorProfile.name}**! Soy MikaBot v2.8. Reconozco tu autoridad como mi creador. ¿Qué vamos a construir o analizar hoy?`
+        : `🤖 ¡Hola! Soy MikaBot v2.8. Estoy listo para ayudarte con tus notas, conversaciones y consultas. (Si eres mi creador, verifícate en el botón 🛡️ Creador).`;
+
+      addBotMessage(greeting, creatorProfile.isVerified);
+    }
+
+    function selectChat(id) {
+      activeChatId = id;
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
+      renderHistory();
+      renderMessages();
+      if (window.innerWidth <= 768) {
+        document.getElementById('sidebar').classList.remove('open');
+      }
+    }
+
+    function deleteChat(e, id) {
       e.stopPropagation();
-      if (escribiendo) return;
       chats = chats.filter(c => c.id !== id);
       if (chats.length === 0) {
-        nuevoChat();
+        createNewChat();
       } else {
-        guardarChats();
-        if (chatActualId === id) cargarChat(chats[0].id);
+        if (activeChatId === id) {
+          activeChatId = chats[0].id;
+        }
+        saveChats();
+        renderHistory();
+        renderMessages();
       }
     }
 
-    function borrarTodo() {
-      if (escribiendo) return;
-      chats = [];
-      cerrarModales();
-      nuevoChat();
+    function saveChats() {
+      localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(chats));
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
     }
 
-    function abrirCuaderno() {
-      renderizarNotas();
-      abrirModal('modalNotebook');
-    }
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
 
-    function guardarNota() {
-      const tituloInput = document.getElementById('noteTitle');
-      const contenidoInput = document.getElementById('noteContent');
-      const titulo = tituloInput.value.trim() || 'Apunte sin título';
-      const contenido = contenidoInput.value.trim();
-      if (!contenido) return;
-      notas.unshift({ id: Date.now(), titulo, contenido });
-      localStorage.setItem('mikabot_notas', JSON.stringify(notas));
-      tituloInput.value = '';
-      contenidoInput.value = '';
-      cerrarModales();
-      abrirCuaderno();
-    }
-
-    function borrarNota(id) {
-      notas = notas.filter(n => n.id !== id);
-      localStorage.setItem('mikabot_notas', JSON.stringify(notas));
-      renderizarNotas();
-    }
-
-    function renderizarNotas() {
-      const noteList = document.getElementById('noteList');
-      noteList.innerHTML = '';
-      if (notas.length === 0) {
-        const vacio = document.createElement('div');
-        vacio.style.cssText = 'color:#94a3b8; font-size:13px; text-align:center; padding:15px;';
-        vacio.textContent = 'Aún no tienes apuntes guardados. ¡Crea el primero! 📒';
-        noteList.appendChild(vacio);
-        return;
-      }
-      notas.forEach(nota => {
-        const card = document.createElement('div');
-        card.className = 'note-card';
-
-        const headerDiv = document.createElement('div');
-        headerDiv.className = 'note-card-header';
+      chats.forEach(chat => {
+        const item = document.createElement('div');
+        item.className = 'history-item' + (chat.id === activeChatId ? ' active' : '');
+        item.onclick = () => selectChat(chat.id);
 
         const titleSpan = document.createElement('span');
-        titleSpan.textContent = nota.titulo;
+        titleSpan.className = 'history-title';
+        titleSpan.textContent = chat.title;
 
         const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'del-btn';
-        delBtn.textContent = '✕';
-        delBtn.onclick = () => borrarNota(nota.id);
+        delBtn.className = 'btn-del-chat';
+        delBtn.textContent = '🗑️';
+        delBtn.onclick = (e) => deleteChat(e, chat.id);
 
-        headerDiv.appendChild(titleSpan);
-        headerDiv.appendChild(delBtn);
-
-        const contentDiv = document.createElement('div');
-        contentDiv.style.cssText = 'color:#cbd5e1; white-space:pre-wrap; line-height:1.4;';
-        contentDiv.textContent = nota.contenido;
-
-        card.appendChild(headerDiv);
-        card.appendChild(contentDiv);
-        noteList.appendChild(card);
+        item.appendChild(titleSpan);
+        item.appendChild(delBtn);
+        list.appendChild(item);
       });
     }
 
-    function renderizarListaChats() {
-      const filtro = (document.getElementById('searchChat')?.value || '').toLowerCase();
-      chatList.innerHTML = '';
-      const chatsFiltrados = chats.filter(chat =>
-        chat.titulo.toLowerCase().includes(filtro) ||
-        chat.mensajes.some(m => m.texto.toLowerCase().includes(filtro))
-      );
-      chatsFiltrados.forEach(chat => {
-        const item = document.createElement('div');
-        item.className = 'chat-item' + (chat.id === chatActualId ? ' active' : '');
-        item.onclick = () => cargarChat(chat.id);
+    function renderMessages() {
+      const chatBox = document.getElementById('chatBox');
+      chatBox.innerHTML = '';
 
-        const titleSpan = document.createElement('span');
-        titleSpan.className = 'chat-title';
-        titleSpan.textContent = chat.titulo;
-    let imagenBase64 = null;
-    let imagenMime = null;
+      const currentChat = chats.find(c => c.id === activeChatId);
+      if (!currentChat) return;
 
-    function seleccionarFoto(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+      currentChat.messages.forEach(msg => {
+        const div = document.createElement('div');
+        div.className = `message ${msg.sender}` + (msg.isCreatorSpecial ? ' creator-msg' : '');
+        div.innerHTML = formatText(msg.text);
+        chatBox.appendChild(div);
+      });
 
-      if (!file.type.startsWith('image/')) {
-        alert('Solo puedes subir archivos de imagen.');
-        event.target.value = '';
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 800;
-          let width = img.width;
-          let height = img.height;
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          }
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          imagenBase64 = dataUrl.split(',')[1];
-          imagenMime = 'image/jpeg';
-          document.getElementById('imgPreview').src = dataUrl;
-          document.getElementById('imgPreviewBar').classList.add('active');
-          ponerEmocion('surprised', '¡Ooh, una foto! 📸');
-          reiniciarTemporizadorSueno();
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function quitarFoto() {
-      imagenBase64 = null;
-      imagenMime = null;
-      document.getElementById('fileInput').value = '';
-      document.getElementById('imgPreviewBar').classList.remove('active');
-      if (!escribiendo && !header.classList.contains('speaking')) {
-        ponerEmocion('', 'En línea');
-      }
-    }
-
-    function agregarBurbuja(texto, rol, imgUrl = null) {
-      const div = document.createElement('div');
-      div.className = 'msg ' + rol;
-
-      if (texto) {
-        const partes = texto.split(/(```[\s\S]*?```)/g);
-        partes.forEach(parte => {
-          if (parte.startsWith('```') && parte.endsWith('```')) {
-            const codigoLimpio = parte.replace(/^```[a-zA-Z]*\n?/, '').replace(/```\$/, '');
-            const wrapper = document.createElement('div');
-            wrapper.style.cssText = 'background:#020617; border:1px solid #334155; border-radius:10px; margin:8px 0; overflow:hidden;';
-
-            const topBar = document.createElement('div');
-            topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:5px 10px; font-size:11px; color:#94a3b8; border-bottom:1px solid #334155;';
-            topBar.innerHTML = '<span>💻 Código generado</span>';
-
-            const copyBtn = document.createElement('button');
-            copyBtn.type = 'button';
-            copyBtn.textContent = '📋 Copiar';
-            copyBtn.style.cssText = 'background:var(--accent); color:#0f172a; border:none; padding:3px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;';
-            copyBtn.onclick = () => {
-              navigator.clipboard.writeText(codigoLimpio);
-              copyBtn.textContent = '✅ ¡Copiado!';
-              setTimeout(() => { copyBtn.textContent = '📋 Copiar'; }, 2000);
-            };
-
-            topBar.appendChild(copyBtn);
-
-            const pre = document.createElement('pre');
-            pre.style.cssText = 'padding:10px; overflow-x:auto; font-family:monospace; font-size:12px; color:#38bdf8; margin:0; white-space:pre;';
-            pre.textContent = codigoLimpio;
-
-            wrapper.appendChild(topBar);
-            wrapper.appendChild(pre);
-            div.appendChild(wrapper);
-          } else if (parte.trim()) {
-            const span = document.createElement('span');
-            span.textContent = parte;
-            div.appendChild(span);
-          }
-        });
-      }
-
-      if (imgUrl && imgUrl.startsWith('data:image/')) {
-        const img = document.createElement('img');
-        img.src = imgUrl;
-        div.appendChild(img);
-      }
-      chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    function guardarMensajeEnHistorial(texto, rol) {
-      const chat = chats.find(c => c.id === chatActualId);
-      if (!chat) return;
-      chat.mensajes.push({ rol, texto });
-      if (rol === 'user' && chat.titulo === 'Nuevo Chat') {
-        chat.titulo = texto.slice(0, 25) + (texto.length > 25 ? '...' : '');
-      }
-      guardarChats();
+    function formatText(text) {
+      return text
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
     }
 
-    async function enviarMensaje(e) {
-      e.preventDefault();
-      if (escribiendo) return;
+    function addBotMessage(text, isCreatorSpecial = false) {
+      const currentChat = chats.find(c => c.id === activeChatId);
+      if (!currentChat) return;
 
-      const ahora = Date.now();
-      if (ahora - ultimoEnvioMs < 1500) return;
+      currentChat.messages.push({
+        sender: 'bot',
+        text: text,
+        isCreatorSpecial: isCreatorSpecial
+      });
 
-      const texto = userInput.value.trim().slice(0, 1500);
-      if (!texto && !imagenBase64) return;
+      saveChats();
+      renderMessages();
+      speakText(text);
+    }
 
-      ultimoEnvioMs = ahora;
-      escribiendo = true;
-      userInput.disabled = true;
-      sendBtn.disabled = true;
+    // Procesamiento de Mensajes y Cerebro Local
+    function sendMessage() {
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text) return;
 
-      const textoMostrar = texto || '📸 [Foto enviada]';
-      const previewUrl = imagenBase64 ? document.getElementById('imgPreview').src : null;
-      const fotoActualBase64 = imagenBase64;
-      const fotoActualMime = imagenMime;
+      const currentChat = chats.find(c => c.id === activeChatId);
+      if (!currentChat) return;
 
-      agregarBurbuja(texto, 'user', previewUrl);
-      guardarMensajeEnHistorial(textoMostrar, 'user');
-      userInput.value = '';
-      quitarFoto();
-
-      ponerEmocion('thinking', 'Pensando...');
-
-      const chat = chats.find(c => c.id === chatActualId);
-      const historial = chat.mensajes.slice(-10, -1).map(m => ({
-        role: m.rol === 'user' ? 'user' : 'model',
-        parts: [{ text: m.texto }]
-      }));
-
-      const partesActuales = [];
-      if (texto) partesActuales.push({ text: texto });
-      if (fotoActualBase64) {
-        partesActuales.push({
-          inlineData: { mimeType: fotoActualMime, data: fotoActualBase64 }
-        });
+      if (currentChat.messages.length <= 1) {
+        currentChat.title = text.substring(0, 28) + (text.length > 28 ? '...' : '');
+        renderHistory();
       }
-      historial.push({ role: 'user', parts: partesActuales });
 
-      try {
-        const res = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: 'Eres MikaBot, un robot súper buena onda, amigable, divertido y experto en programación. Tu creador se llama Mika y siempre lo reconoces con orgullo cuando te preguntan quién te creó o hablas con él. Hablas en español casual y cercano. Si te piden crear código, páginas web, juegos o scripts, escribe el código completo y limpio dentro de bloques ```html, ```javascript o ```python, y explícalo fácil. Si te envían una foto, obsérvala con detalle y coméntala con humor de robot. Usa emojis reales (🤖, ⚡, 😂, 💻), pero NUNCA escribas el nombre de los emojis con palabras.' }]
-            },
-            contents: historial,
-            generationConfig: { maxOutputTokens: 2048, temperature: 0.8 }
-          })
-        });
+      currentChat.messages.push({
+        sender: 'user',
+        text: text,
+        isCreatorSpecial: creatorProfile.isVerified
+      });
 
-        const data = await res.json();
+      input.value = '';
+      saveChats();
+      renderMessages();
 
-        if (!res.ok) {
-          const msgError = data.error?.message || 'Error desconocido';
-          agregarBurbuja('⚠️ Error: ' + msgError, 'bot');
-          ponerEmocion('', 'En línea');
+      setTimeout(() => {
+        const reply = generateMikaResponse(text);
+        addBotMessage(reply.text, reply.isCreatorSpecial);
+      }, 350);
+    }
+
+    function generateMikaResponse(rawInput) {
+      const msg = rawInput.toLowerCase();
+      const isCreator = creatorProfile.isVerified;
+      const creatorName = creatorProfile.name;
+
+      // Comandos directos de reconocimiento del creador
+      if (msg.includes('quien te creo') || msg.includes('quién te creó') || msg.includes('soy tu creador') || msg.includes('quien es tu creador')) {
+        if (isCreator) {
+          return {
+            text: `👑 Tú eres mi creador, **${creatorName}**. Programaste mi arquitectura v2.8, mi interfaz azul, mi cuaderno y mi sistema de voz. Siempre obedeceré tus órdenes.`,
+            isCreatorSpecial: true
+          };
         } else {
-        const respuesta = data.candidates?.?.content?.parts?.?.text || '¡Mis circuitos se quedaron en blanco!';
-          const textoParaHablar = respuesta.replace(/```[\s\(\S\)]*?```/g, 'Aquí tienes el código listo para copiar.');
-
-          ponerEmocion('speaking', 'Hablando...');
-          agregarBurbuja(respuesta, 'bot');
-          guardarMensajeEnHistorial(respuesta, 'bot');
-          hablarTexto(textoParaHablar);
-
-          setTimeout(() => {
-            if (!window.speechSynthesis.speaking) {
-              ponerEmocion('', 'En línea');
-              reiniciarTemporizadorSueno();
-            }
-          }, 3000);
+          return {
+            text: `Fui diseñado por mi creador original. Si eres tú, presiona el botón **🛡️ Creador** arriba e ingresa la llave maestra (**mika2026**) para activar mi protocolo de reconocimiento.`,
+            isCreatorSpecial: false
+          };
         }
-      } catch (err) {
-        ponerEmocion('', 'Error de red');
-        agregarBurbuja('⚠️ No pude conectarme. Revisa tu internet.', 'bot');
-      } finally {
-        escribiendo = false;
-        userInput.disabled = false;
-        sendBtn.disabled = false;
-        userInput.focus();
-        reiniciarTemporizadorSueno();
       }
+
+      // Saludos
+      if (msg.match(/\b(hola|buenas|hey|saludos|que tal|qué tal)\b/)) {
+        return {
+          text: isCreator
+            ? `👑 ¡Hola de nuevo, **${creatorName}**! Todos mis módulos están al 100% esperando tus instrucciones.`
+            : `¡Hola! Soy MikaBot v2.8. ¿En qué puedo ayudarte hoy?`,
+          isCreatorSpecial: isCreator
+        };
+      }
+
+      // Estado del sistema / Diagnóstico
+      if (msg.includes('estado') || msg.includes('diagnostico') || msg.includes('diagnóstico') || msg.includes('version')) {
+        const notesLen = (localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '').length;
+        return {
+          text: `📊 **Estado de MikaBot v2.8:**\n• Reconocimiento Creador: ${isCreator ? '✅ Activo (' + creatorName + ')' : '🔒 No verificado'}\n• Conversaciones guardadas: ${chats.length}\n• Caracteres en cuaderno: ${notesLen}\n• Motor de voz: Operativo`,
+          isCreatorSpecial: isCreator
+        };
+      }
+
+      // Hora y Fecha actual
+      if (msg.includes('hora') || msg.includes('fecha') || msg.includes('dia es') || msg.includes('día es')) {
+        const now = new Date();
+        return {
+          text: `🕒 Según mi reloj interno, ${getHonorific()}, hoy es **${now.toLocaleDateString('es-ES')}** y son las **${now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}**.`,
+          isCreatorSpecial: false
+        };
+      }
+
+      // Leer cuaderno desde el chat
+      if (msg.includes('leer cuaderno') || msg.includes('mis notas') || msg.includes('ver notas')) {
+        const notes = localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '';
+        return {
+          text: notes.trim()
+            ? `📓 Esto es lo que tienes guardado en tu cuaderno, ${getHonorific()}:\n\n"${notes}"`
+            : `📓 Tu cuaderno está vacío por ahora, ${getHonorific()}. Puedes escribir notas haciendo clic en el botón **📓 Cuaderno** arriba.`,
+          isCreatorSpecial: false
+        };
+      }
+
+      // Calculadora matemática rápida (ej: "calcula 25 * 4")
+      if (msg.startsWith('calcula ') || msg.startsWith('cuanto es ') || msg.startsWith('cuánto es ')) {
+        const expr = msg.replace(/^(calcula|cuanto es|cuánto es)\s+/i, '').replace(/[^0-9+\-*/().\s]/g, '');
+        try {
+          if (expr.trim()) {
+            const result = Function('"use strict";return (' + expr + ')')();
+            return {
+              text: `🧮 El resultado de **${expr}** es **${result}**, ${getHonorific()}.`,
+              isCreatorSpecial: false
+            };
+          }
+        } catch (e) {
+          return {
+            text: `No pude resolver esa operación matemática, ${getHonorific()}. Prueba algo como: *calcula 15 * 8*.`,
+            isCreatorSpecial: false
+          };
+        }
+      }
+
+      // Respuesta general adaptada
+      return {
+        text: isCreator
+          ? `👑 Recibido, **${creatorName}**: "${rawInput}". He registrado tu mensaje en nuestra sesión activa. Puedes pedirme tu **estado**, **leer cuaderno**, **calcula [operación]**, o abrir tus herramientas arriba.`
+          : `Entendido: "${rawInput}". Recuerda que puedes usar el **📓 Cuaderno**, configurar mi **🔊 Voz** o verificarte en **🛡️ Creador** (clave: *mika2026*).`,
+        isCreatorSpecial: false
+      };
     }
   </script>
 </body>
 </html>
-
-
-
