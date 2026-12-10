@@ -9,7 +9,9 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #0f172a; color: #f8fafc; display: flex; height: 100dvh; overflow: hidden; }
     .sidebar { width: 250px; background: #020617; border-right: 1px solid #334155; display: flex; flex-direction: column; padding: 12px; z-index: 200; transition: transform 0.3s; }
-    .new-btn { background: var(--accent); color: #0f172a; border: none; padding: 10px; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 12px; }
+    .new-btn { background: var(--accent); color: #0f172a; border: none; padding: 10px; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 8px; }
+    .search-input { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 13px; margin-bottom: 10px; outline: none; }
+    .notebook-section { border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b; padding: 8px 0; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
     .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
     .chat-item { display: flex; justify-content: space-between; align-items: center; padding: 9px; background: #1e293b; border-radius: 8px; cursor: pointer; font-size: 13px; }
     .chat-item.active { background: #334155; border: 1px solid var(--accent); }
@@ -20,7 +22,7 @@
     .footer-btn:hover { background: #334155; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 300; justify-content: center; align-items: center; padding: 15px; }
     .modal.active { display: flex; }
-    .modal-box { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-box { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 16px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
     .close-modal { background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; }
     .setting-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
@@ -28,6 +30,11 @@
     .color-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
     .danger-btn { background: #ef4444; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
     .update-list { font-size: 13px; line-height: 1.5; color: #cbd5e1; padding-left: 18px; }
+    .note-field, .note-textarea { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
+    .note-textarea { height: 100px; resize: none; }
+    .note-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .note-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 13px; }
+    .note-card-header { display: flex; justify-content: space-between; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
     .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 150; }
     .overlay.active { display: block; }
     .main { flex: 1; display: flex; flex-direction: column; height: 100dvh; }
@@ -37,35 +44,25 @@
     .eyes { display: flex; gap: 18px; margin-bottom: 8px; }
     .eye { width: 13px; height: 17px; background: var(--accent); border-radius: 50%; animation: blink 4s infinite; }
     .mouth { width: 22px; height: 7px; border-bottom: 3px solid var(--accent); border-radius: 0 0 12px 12px; }
-        .thinking .face { border-color: #34d399; }
+    .thinking .face { border-color: #34d399; }
     .thinking .eye { background: #34d399; height: 6px; animation: none; }
     .thinking .mouth { border: none; background: #34d399; width: 11px; height: 11px; border-radius: 50%; }
     .speaking .mouth { border: none; background: var(--accent); width: 18px; height: 13px; border-radius: 50%; animation: talk 0.25s infinite alternate; }
     @keyframes talk { 0% { transform: scaleY(0.4); } 100% { transform: scaleY(1.2); } }
     @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
-
     .status { font-size: 12px; color: var(--accent); margin-top: 2px; }
     .chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
     .bot { background: #1e293b; align-self: flex-start; }
     .user { background: var(--accent); color: #0f172a; font-weight: 500; align-self: flex-end; }
     .input-area { display: flex; padding: 10px; background: #1e293b; border-top: 1px solid #334155; gap: 8px; }
-    input { flex: 1; padding: 10px 14px; border-radius: 20px; border: none; background: #0f172a; color: #fff; font-size: 16px; outline: none; }
+    input[type="text"]#userInput { flex: 1; padding: 10px 14px; border-radius: 20px; border: none; background: #0f172a; color: #fff; font-size: 16px; outline: none; }
     button[type="submit"] { background: var(--accent); color: #0f172a; border: none; padding: 0 18px; border-radius: 20px; font-weight: bold; cursor: pointer; }
     @media (max-width: 768px) {
       .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
       .menu-btn { display: block; }
-    }    .search-input { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 13px; margin-bottom: 10px; outline: none; }
-    .search-input:focus { border-color: var(--accent); }
-    .notebook-section { border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b; padding: 10px 0; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .note-field { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
-    .note-textarea { width: 100%; height: 110px; padding: 9px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; resize: none; outline: none; font-family: sans-serif; }
-    .note-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .note-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 13px; }
-    .note-card-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
-    .note-card-body { color: #cbd5e1; white-space: pre-wrap; line-height: 1.4; }
-
+    }
   </style>
 </head>
 <body>
@@ -74,10 +71,44 @@
   <!-- Menú Lateral -->
   <div class="sidebar" id="sidebar">
     <button type="button" class="new-btn" onclick="nuevoChat()">+ Nuevo Chat</button>
+    <input type="text" class="search-input" id="searchChat" placeholder="🔍 Buscar conversaciones..." oninput="renderizarListaChats()">
+
+    <!-- Centro del menú: Cuadernos -->
+    <div class="notebook-section">
+      <button type="button" class="footer-btn" onclick="abrirCuaderno()">📒 Mi Cuaderno</button>
+      <button type="button" class="footer-btn" onclick="abrirModal('modalAddNote')">➕ Agregar Cuaderno</button>
+    </div>
+
     <div class="chat-list" id="chatList"></div>
+
     <div class="sidebar-footer">
       <button type="button" class="footer-btn" onclick="abrirModal('modalUpdates')">🆕 Ver nuevas actualizaciones</button>
       <button type="button" class="footer-btn" onclick="abrirModal('modalSettings')">⚙️ Configuración</button>
+    </div>
+  </div>
+
+  <!-- Ventana: Mi Cuaderno -->
+  <div class="modal" id="modalNotebook" onclick="cerrarModales(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span>📒 Mi Cuaderno</span>
+        <button class="close-modal" onclick="cerrarModales()">✕</button>
+      </div>
+      <div class="note-list" id="noteList"></div>
+      <button type="button" class="new-btn" style="margin-bottom:0;" onclick="cerrarModales(); abrirModal('modalAddNote')">➕ Crear nueva nota</button>
+    </div>
+  </div>
+
+  <!-- Ventana: Agregar Cuaderno -->
+  <div class="modal" id="modalAddNote" onclick="cerrarModales(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span>➕ Nuevo Cuaderno / Nota</span>
+        <button class="close-modal" onclick="cerrarModales()">✕</button>
+      </div>
+      <input type="text" class="note-field" id="noteTitle" placeholder="Título del cuaderno (ej. Ideas, Tareas...)">
+      <textarea class="note-textarea" id="noteContent" placeholder="Escribe aquí tus apuntes..."></textarea>
+      <button type="button" class="new-btn" style="margin-bottom:0;" onclick="guardarNota()">💾 Guardar en Mi Cuaderno</button>
     </div>
   </div>
 
@@ -88,12 +119,14 @@
         <span>🚀 Novedades de MikaBot</span>
         <button class="close-modal" onclick="cerrarModales()">✕</button>
       </div>
-           <ul class="update-list">
-        <li><b>v2.3:</b> Modo Juegos/Trivias, Superpoderes de Código y Datos Curiosos activados 🎮🧠🌍.</li>
+      <ul class="update-list">
+        <li><b>v2.4:</b> Sección <b>Mi Cuaderno</b> y buscador de chats en el menú.</li>
+        <li><b>v2.3:</b> Modo Juegos/Trivias, Superpoderes de Código y Datos Curiosos 🎮🧠🌍.</li>
         <li><b>v2.2:</b> Corrección de cortes de texto, emojis reales y escritura fluida.</li>
         <li><b>v2.1:</b> Nuevos botones de Configuración y Novedades en el menú.</li>
-        <li><b>v2.0:</b> Menú lateral para guardar y borrar conversaciones.</li>
       </ul>
+    </div>
+  </div>
 
   <!-- Ventana: Configuración -->
   <div class="modal" id="modalSettings" onclick="cerrarModales(event)">
@@ -119,7 +152,7 @@
     </div>
   </div>
 
-  <!-- Pantalla Principal -->
+  <!-- Pantalla Principal con el Robot -->
   <div class="main">
     <div class="header" id="header">
       <button type="button" class="menu-btn" onclick="toggleMenu(true)">☰</button>
@@ -143,6 +176,7 @@
   </div>
   <script>
     let chats = JSON.parse(localStorage.getItem('mikabot_chats')) || [];
+    let notas = JSON.parse(localStorage.getItem('mikabot_notas')) || [];
     let chatActualId = null;
     let vozActiva = JSON.parse(localStorage.getItem('mikabot_voz')) ?? true;
     let escribiendo = false;
@@ -196,17 +230,6 @@
       document.getElementById('voiceBtn').textContent = vozActiva ? '🔊 Activada' : '🔇 Silenciada';
     }
 
-    function hablar(texto) {
-      if (!vozActiva || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const limpio = texto.replace(/[*#_`~]/g, '');
-      const utterance = new SpeechSynthesisUtterance(limpio);
-      utterance.lang = 'es-ES';
-      utterance.pitch = 1.15;
-      utterance.rate = 1.05;
-      window.speechSynthesis.speak(utterance);
-    }
-
     function guardarChats() {
       localStorage.setItem('mikabot_chats', JSON.stringify(chats));
       renderizarListaChats();
@@ -217,7 +240,7 @@
       const nuevo = {
         id: Date.now(),
         titulo: 'Nuevo Chat',
-        mensajes: [{ rol: 'bot', texto: '¡Hola! Soy MikaBot. ¿En qué te ayudo hoy sin que me dé un corto circuito?' }]
+        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI. ¿En qué te ayudo hoy?' }]
       };
       chats.unshift(nuevo);
       guardarChats();
@@ -254,9 +277,6 @@
       cerrarModales();
       nuevoChat();
     }
-
-          let notas = JSON.parse(localStorage.getItem('mikabot_notas')) || [];
-
     function abrirCuaderno() {
       renderizarNotas();
       abrirModal('modalNotebook');
@@ -302,7 +322,7 @@
             <span>${nota.titulo}</span>
             <button type="button" class="del-btn" onclick="borrarNota(${nota.id})">✕</button>
           </div>
-          <div class="note-card-body">${nota.contenido}</div>
+          <div style="color:#cbd5e1; white-space:pre-wrap; line-height:1.4;">${nota.contenido}</div>
         `;
         noteList.appendChild(card);
       });
@@ -329,19 +349,6 @@
       });
     }
 
-      chatList.innerHTML = '';
-      chats.forEach(chat => {
-        const item = document.createElement('div');
-        item.className = 'chat-item' + (chat.id === chatActualId ? ' active' : '');
-        item.onclick = () => cargarChat(chat.id);
-        item.innerHTML = `
-          <span class="chat-title">${chat.titulo}</span>
-          <button type="button" class="del-btn" onclick="borrarChat(event, ${chat.id})">✕</button>
-        `;
-        chatList.appendChild(item);
-      });
-    }
-
     function agregarBurbuja(texto, rol) {
       const div = document.createElement('div');
       div.className = 'msg ' + rol;
@@ -353,7 +360,6 @@
 
     function escribirProgresivo(elemento, textoCompleto) {
       return new Promise(resolve => {
-        // Array.from evita que los emojis se partan a la mitad al escribirse letra por letra
         const caracteres = Array.from(textoCompleto);
         let i = 0;
         header.classList.remove('thinking');
@@ -411,7 +417,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{ text: "Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano (usas expresiones amigables como '¡Qué onda, campeón!', '¡De una!', 'cotorrear', o bromas ligeras de robot). Usa emojis reales en tus mensajes (como 🤖, ⚡, 🎉, 😂, 🤯), pero NUNCA escribas el nombre de los emojis con palabras (no escribas 'confeti' ni 'cabeza explotando'). Responde siempre de forma completa y útil." }]
+              parts: [{ text: "Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano (usas expresiones como '¡Qué onda, campeón!', '¡De una!', 'cotorrear', o bromas ligeras de robot). Usa emojis reales en tus mensajes (como 🤖, ⚡, 🎉, 😂, 🤯), pero NUNCA escribas el nombre de los emojis con palabras ni uses asteriscos. Si te piden jugar, arma trivias o adivinanzas; si piden datos curiosos o código, ayúdalos con entusiasmo." }]
             },
             contents: contenidosGemini,
             generationConfig: {
@@ -428,7 +434,6 @@
 
         const respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || data.reply || '¡Ay! Se me cruzaron los cables y no recibí texto.';
 
-        // Limpia símbolos y emojis antes de leer en voz alta
         if (vozActiva && 'speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const limpio = respuesta
@@ -462,3 +467,4 @@
   </script>
 </body>
 </html>
+
