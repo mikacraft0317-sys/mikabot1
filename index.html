@@ -53,22 +53,22 @@
     .status { font-size: 12px; color: var(--accent); margin-top: 2px; }
     .chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
+    .msg img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
     .bot { background: #1e293b; align-self: flex-start; }
     .user { background: var(--accent); color: #0f172a; font-weight: 500; align-self: flex-end; }
-    .input-area { display: flex; padding: 10px; background: #1e293b; border-top: 1px solid #334155; gap: 8px; }
+    .img-preview-bar { display: none; padding: 8px 15px; background: #1e293b; border-top: 1px solid #334155; align-items: center; gap: 10px; }
+    .img-preview-bar.active { display: flex; }
+    .img-preview-bar img { height: 52px; border-radius: 8px; border: 1px solid var(--accent); }
+    .input-area { display: flex; padding: 10px; background: #1e293b; border-top: 1px solid #334155; gap: 8px; align-items: center; }
+    .attach-btn { background: #334155; color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 22px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .attach-btn:hover { background: var(--accent); color: #0f172a; }
     input[type="text"]#userInput { flex: 1; padding: 10px 14px; border-radius: 20px; border: none; background: #0f172a; color: #fff; font-size: 16px; outline: none; }
-    button[type="submit"] { background: var(--accent); color: #0f172a; border: none; padding: 0 18px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+    button[type="submit"] { background: var(--accent); color: #0f172a; border: none; padding: 10px 18px; border-radius: 20px; font-weight: bold; cursor: pointer; }
     @media (max-width: 768px) {
       .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
       .menu-btn { display: block; }
-    }    .attach-btn { background: #334155; color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 22px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .attach-btn:hover { background: var(--accent); color: #0f172a; }
-    .img-preview-bar { display: none; padding: 8px 15px; background: #1e293b; border-top: 1px solid #334155; align-items: center; gap: 10px; }
-    .img-preview-bar.active { display: flex; }
-    .img-preview-bar img { height: 52px; border-radius: 8px; border: 1px solid var(--accent); }
-    .msg img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
-
+    }
   </style>
 </head>
 <body>
@@ -126,10 +126,10 @@
         <button class="close-modal" onclick="cerrarModales()">✕</button>
       </div>
       <ul class="update-list">
+        <li><b>v2.5:</b> Subida de fotos con botón <b>+</b> para que MikaBot vea imágenes 📸.</li>
         <li><b>v2.4:</b> Sección <b>Mi Cuaderno</b> y buscador de chats en el menú.</li>
         <li><b>v2.3:</b> Modo Juegos/Trivias, Superpoderes de Código y Datos Curiosos 🎮🧠🌍.</li>
         <li><b>v2.2:</b> Corrección de cortes de texto, emojis reales y escritura fluida.</li>
-        <li><b>v2.1:</b> Nuevos botones de Configuración y Novedades en el menú.</li>
       </ul>
     </div>
   </div>
@@ -158,7 +158,7 @@
     </div>
   </div>
 
-  <!-- Pantalla Principal con el Robot -->
+  <!-- Pantalla Principal -->
   <div class="main">
     <div class="header" id="header">
       <button type="button" class="menu-btn" onclick="toggleMenu(true)">☰</button>
@@ -175,22 +175,18 @@
 
     <div class="chat-box" id="chatBox"></div>
 
-       <!-- Vista previa de foto antes de enviar -->
+    <!-- Vista previa de foto -->
     <div class="img-preview-bar" id="imgPreviewBar">
       <img id="imgPreview" src="" alt="Vista previa">
       <span style="font-size:12px; color:#cbd5e1; flex:1;">Foto lista para enviar 📸</span>
       <button type="button" class="del-btn" onclick="quitarFoto()">✕</button>
     </div>
 
-     id="chatForm" onsubmit="enviarMensaje(event)">
+    <!-- Barra única de envío con botón + -->
+    <form class="input-area" id="chatForm" onsubmit="enviarMensaje(event)">
       <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="seleccionarFoto(event)">
       <button type="button" class="attach-btn" onclick="document.getElementById('fileInput').click()" title="Subir foto">+</button>
       <input type="text" id="userInput" placeholder="Escribe un mensaje o sube una foto..." autocomplete="off">
-      <button type="submit" id="sendBtn">Enviar</button>
-    </form>
-  </div>
- id="chatForm" onsubmit="enviarMensaje(event)">
-      <input type="text" id="userInput" placeholder="Escribe un mensaje..." autocomplete="off" required>
       <button type="submit" id="sendBtn">Enviar</button>
     </form>
   </div>
@@ -260,7 +256,7 @@
       const nuevo = {
         id: Date.now(),
         titulo: 'Nuevo Chat',
-        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI. ¿En qué te ayudo hoy?' }]
+        mensajes: [{ rol: 'bot', texto: '¡Qué onda, campeón! 🤖⚡ Soy MikaBot AI. Mándame un mensaje o sube una foto con el botón +.' }]
       };
       chats.unshift(nuevo);
       guardarChats();
@@ -297,6 +293,7 @@
       cerrarModales();
       nuevoChat();
     }
+
     function abrirCuaderno() {
       renderizarNotas();
       abrirModal('modalNotebook');
@@ -307,12 +304,9 @@
       const contenidoInput = document.getElementById('noteContent');
       const titulo = tituloInput.value.trim() || 'Apunte sin título';
       const contenido = contenidoInput.value.trim();
-
       if (!contenido) return;
-
       notas.unshift({ id: Date.now(), titulo, contenido });
       localStorage.setItem('mikabot_notas', JSON.stringify(notas));
-
       tituloInput.value = '';
       contenidoInput.value = '';
       cerrarModales();
@@ -328,12 +322,10 @@
     function renderizarNotas() {
       const noteList = document.getElementById('noteList');
       noteList.innerHTML = '';
-
       if (notas.length === 0) {
         noteList.innerHTML = '<div style="color:#94a3b8; font-size:13px; text-align:center; padding:15px;">Aún no tienes apuntes guardados. ¡Crea el primero! 📒</div>';
         return;
       }
-
       notas.forEach(nota => {
         const card = document.createElement('div');
         card.className = 'note-card';
@@ -351,12 +343,10 @@
     function renderizarListaChats() {
       const filtro = (document.getElementById('searchChat')?.value || '').toLowerCase();
       chatList.innerHTML = '';
-
       const chatsFiltrados = chats.filter(chat =>
         chat.titulo.toLowerCase().includes(filtro) ||
         chat.mensajes.some(m => m.texto.toLowerCase().includes(filtro))
       );
-
       chatsFiltrados.forEach(chat => {
         const item = document.createElement('div');
         item.className = 'chat-item' + (chat.id === chatActualId ? ' active' : '');
@@ -368,8 +358,7 @@
         chatList.appendChild(item);
       });
     }
-
-       let fotoActualBase64 = null;
+    let fotoActualBase64 = null;
     let fotoActualMime = null;
 
     function seleccionarFoto(e) {
