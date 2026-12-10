@@ -175,7 +175,21 @@
 
     <div class="chat-box" id="chatBox"></div>
 
-    <form class="input-area" id="chatForm" onsubmit="enviarMensaje(event)">
+       <!-- Vista previa de foto antes de enviar -->
+    <div class="img-preview-bar" id="imgPreviewBar">
+      <img id="imgPreview" src="" alt="Vista previa">
+      <span style="font-size:12px; color:#cbd5e1; flex:1;">Foto lista para enviar 📸</span>
+      <button type="button" class="del-btn" onclick="quitarFoto()">✕</button>
+    </div>
+
+     id="chatForm" onsubmit="enviarMensaje(event)">
+      <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="seleccionarFoto(event)">
+      <button type="button" class="attach-btn" onclick="document.getElementById('fileInput').click()" title="Subir foto">+</button>
+      <input type="text" id="userInput" placeholder="Escribe un mensaje o sube una foto..." autocomplete="off">
+      <button type="submit" id="sendBtn">Enviar</button>
+    </form>
+  </div>
+ id="chatForm" onsubmit="enviarMensaje(event)">
       <input type="text" id="userInput" placeholder="Escribe un mensaje..." autocomplete="off" required>
       <button type="submit" id="sendBtn">Enviar</button>
     </form>
@@ -355,10 +369,42 @@
       });
     }
 
-    function agregarBurbuja(texto, rol) {
+       let fotoActualBase64 = null;
+    let fotoActualMime = null;
+
+    function seleccionarFoto(e) {
+      const archivo = e.target.files[0];
+      if (!archivo) return;
+      const lector = new FileReader();
+      lector.onload = () => {
+        fotoActualMime = archivo.type;
+        fotoActualBase64 = lector.result.split(',')[1];
+        document.getElementById('imgPreview').src = lector.result;
+        document.getElementById('imgPreviewBar').classList.add('active');
+      };
+      lector.readAsDataURL(archivo);
+    }
+
+    function quitarFoto() {
+      fotoActualBase64 = null;
+      fotoActualMime = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('imgPreviewBar').classList.remove('active');
+    }
+
+    function agregarBurbuja(texto, rol, imagenDataUrl = null) {
       const div = document.createElement('div');
       div.className = 'msg ' + rol;
-      div.textContent = texto;
+      if (texto) {
+        const p = document.createElement('div');
+        p.textContent = texto;
+        div.appendChild(p);
+      }
+      if (imagenDataUrl) {
+        const img = document.createElement('img');
+        img.src = imagenDataUrl;
+        div.appendChild(img);
+      }
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
       return div;
@@ -391,20 +437,26 @@
     async function enviarMensaje(e) {
       e.preventDefault();
       const texto = userInput.value.trim();
-      if (!texto || escribiendo) return;
+      if ((!texto && !fotoActualBase64) || escribiendo) return;
 
       escribiendo = true;
+      const fotoBase64 = fotoActualBase64;
+      const fotoMime = fotoActualMime;
+      const fotoPreviewUrl = fotoBase64 ? `data:${fotoMime};base64,${fotoBase64}` : null;
+
       userInput.value = '';
       userInput.disabled = true;
       sendBtn.disabled = true;
+      quitarFoto();
 
       const chat = chats.find(c => c.id === chatActualId);
+      const textoMostrar = texto || '📸 Foto enviada';
       if (chat.mensajes.length === 1) {
-        chat.titulo = texto.slice(0, 24) + (texto.length > 24 ? '...' : '');
+        chat.titulo = textoMostrar.slice(0, 24) + (textoMostrar.length > 24 ? '...' : '');
       }
 
-      chat.mensajes.push({ rol: 'user', texto });
-      agregarBurbuja(texto, 'user');
+      chat.mensajes.push({ rol: 'user', texto: textoMostrar });
+      agregarBurbuja(texto, 'user', fotoPreviewUrl);
       guardarChats();
 
       header.classList.remove('speaking');
@@ -413,38 +465,35 @@
       const burbujaBot = agregarBurbuja('', 'bot');
 
       try {
-        const contenidosGemini = chat.mensajes.map(m => ({
-          role: m.rol === 'user' ? 'user' : 'model',
-          parts: [{ text: m.texto }]
-        }));
+        const contenidosGemini = chat.mensajes.map((m, idx) => {
+          const esUltimo = idx === chat.mensajes.length - 1;
+          const partes = [{ text: m.texto }];
+          if (esUltimo && fotoBase64) {
+            partes.push({ inlineData: { mimeType: fotoMime, data: fotoBase64 } });
+          }
+          return { role: m.rol === 'user' ? 'user' : 'model', parts: partes };
+        });
 
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{ text: "Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano (usas expresiones como '¡Qué onda, campeón!', '¡De una!', 'cotorrear', o bromas ligeras de robot). Usa emojis reales en tus mensajes (como 🤖, ⚡, 🎉, 😂, 🤯), pero NUNCA escribas el nombre de los emojis con palabras ni uses asteriscos. Si te piden jugar, arma trivias o adivinanzas; si piden datos curiosos o código, ayúdalos con entusiasmo." }]
+              parts: [{ text: "Eres MikaBot, un robot súper buena onda, amigable, divertido y con mucha chispa. Hablas en español casual y cercano. Si te envían una foto, obsérvala con detalle y coméntala con entusiasmo y humor de robot. Usa emojis reales (🤖, ⚡, 📸, 😂, 🤯), pero NUNCA escribas el nombre de los emojis con palabras ni uses asteriscos." }]
             },
             contents: contenidosGemini,
-            generationConfig: {
-              maxOutputTokens: 1000,
-              temperature: 0.9
-            }
+            generationConfig: { maxOutputTokens: 1000, temperature: 0.9 }
           })
         });
 
         const data = await res.json();
-        if (data.error) {
-          throw new Error(data.error.message || JSON.stringify(data.error));
-        }
+        if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
 
         const respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || data.reply || '¡Ay! Se me cruzaron los cables y no recibí texto.';
 
         if (vozActiva && 'speechSynthesis' in window) {
           window.speechSynthesis.cancel();
-          const limpio = respuesta
-            .replace(/[*#_`~]/g, '')
-            .replace(/\p{Extended_Pictographic}/gu, '');
+          const limpio = respuesta.replace(/[*#_`~]/g, '').replace(/\p{Extended_Pictographic}/gu, '');
           const utterance = new SpeechSynthesisUtterance(limpio);
           utterance.lang = 'es-ES';
           utterance.pitch = 1.15;
@@ -473,4 +522,3 @@
   </script>
 </body>
 </html>
-
