@@ -211,7 +211,6 @@
       const load = () => { voices = speechSynthesis.getVoices(); };
       load(); speechSynthesis.onvoiceschanged = load;
     }
-
     function speakText(text) {
       if (!document.getElementById('voiceEnabled').checked || !('speechSynthesis' in window)) return;
       wakeUpBot(); speechSynthesis.cancel();
@@ -219,17 +218,21 @@
       const preset = document.getElementById('voicePreset').value;
       const esVoices = voices.filter(v => v.lang.toLowerCase().includes('es'));
 
+      if (esVoices[0]) u.voice = esVoices[0];
+
       if (preset === 'hombre') {
         const male = esVoices.find(v => /pablo|jorge|diego|carlos|raul|male|hombre/i.test(v.name));
         if (male) u.voice = male;
-        u.pitch = 0.85; u.rate = 1.0;
+        u.pitch = 0.85;
+        u.rate = 1.0;
       } else if (preset === 'mujer') {
         const female = esVoices.find(v => /helena|sabina|laura|monica|paulina|female|mujer/i.test(v.name));
         if (female) u.voice = female;
-        u.pitch = 1.25; u.rate = 1.02;
+        u.pitch = 1.25;
+        u.rate = 1.0;
       } else {
-        if (esVoices[0]) u.voice = esVoices[0];
-        u.pitch = 1.35; u.rate = 1.08;
+        u.pitch = 1.1;
+        u.rate = 1.0;
       }
 
       const av = document.getElementById('mikaAvatar');
@@ -238,6 +241,7 @@
       speechSynthesis.speak(u);
     }
 
+    
     function testVoice() { speakText(`Hola, soy MikaBot AI versión 2.8, creado por ${CREATOR_NAME}.`); }
 
     function verifyCreator() {
