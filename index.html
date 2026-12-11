@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MikaBot v2.8 - Edición Creador</title>
+  <title>MikaBot v2.8 - Edición Oficial</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -438,9 +438,9 @@
           <h1>
             MikaBot
             <span class="badge-version">v2.8</span>
-            <span class="badge-creator" id="creatorBadge">👑 Creador Verificado</span>
+            <span class="badge-creator" id="creatorBadge">👑 Modo Creador</span>
           </h1>
-          <small id="statusText" style="color: var(--text-muted);">En línea • Memoria Local Activa</small>
+          <small id="statusText" style="color: var(--text-muted);">En línea • Creado por <strong id="headerCreatorName" style="color: var(--primary);">Mi Creador</strong></small>
         </div>
       </div>
 
@@ -498,42 +498,41 @@
   <div class="modal-overlay" id="securityModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>🛡️ Panel de Reconocimiento del Creador</h3>
+        <h3>🛡️ Acceso Privado del Creador</h3>
         <button class="btn-close" onclick="closeModal('securityModal')">✕</button>
       </div>
       <div class="modal-body">
         <p style="font-size: 0.88rem; color: var(--text-muted);">
-          Introduce tu llave maestra para que MikaBot te reconozca oficialmente como su creador (Clave por defecto: <strong>mika2026</strong>).
+          Todos los usuarios ya saben quién es mi creador. Si eres tú usando este dispositivo, ingresa tu llave maestra (<strong>mika2026</strong>) para activar tu corona dorada.
         </p>
-        <input type="text" id="creatorNameInput" placeholder="Tu nombre o apodo de Creador" />
         <input type="password" id="creatorKeyInput" placeholder="Llave maestra del creador" />
-        <button class="btn-save" onclick="verifyCreator()">Verificar Identidad</button>
+        <button class="btn-save" onclick="verifyCreator()">Activar Modo Creador</button>
       </div>
     </div>
   </div>
   <script>
-    // Estado Global de MikaBot v2.8
+    // =========================================================================
+    // CONFIGURACIÓN PRINCIPAL DEL CREADOR (CAMBIA TU NOMBRE AQUÍ)
+    // =========================================================================
+    const CREATOR_NAME = 'mika'; // <-- Pon tu nombre o apodo aquí
+    const MASTER_KEY = 'mika2026';
+
     const STORAGE_KEYS = {
       CHATS: 'mikabot_v28_chats',
       ACTIVE_ID: 'mikabot_v28_active_chat',
       NOTEBOOK: 'mikabot_v28_notebook',
-      CREATOR: 'mikabot_v28_creator_profile',
-      VOICE: 'mikabot_v28_voice_settings'
+      IS_OWNER_SESSION: 'mikabot_v28_owner_verified'
     };
-
-    const MASTER_KEY = 'mika2026';
 
     let chats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHATS)) || [];
     let activeChatId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) || null;
-    let creatorProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.CREATOR)) || {
-      isVerified: false,
-      name: 'Creador'
-    };
+    let isOwnerVerified = localStorage.getItem(STORAGE_KEYS.IS_OWNER_SESSION) === 'true';
 
     let availableVoices = [];
 
     // Inicialización al cargar la página
     window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('headerCreatorName').textContent = CREATOR_NAME;
       loadNotebook();
       initVoices();
       updateCreatorUI();
@@ -584,7 +583,7 @@
       const text = document.getElementById('notebookText').value;
       localStorage.setItem(STORAGE_KEYS.NOTEBOOK, text);
       closeModal('notebookModal');
-      addBotMessage('He guardado tus apuntes en mi memoria local, ' + getHonorific() + '.');
+      addBotMessage('He guardado los apuntes en mi memoria local, ' + getHonorific() + '.');
     }
 
     // Sistema de Voces (Web Speech API)
@@ -635,27 +634,23 @@
     }
 
     function testVoice() {
-      speakText(`Hola ${getHonorific()}, mi sistema de voz en la versión 2.8 funciona perfectamente.`);
+      speakText(`Hola ${getHonorific()}, soy MikaBot versión 2.8, creado por ${CREATOR_NAME}.`);
     }
 
-    // Sistema de Reconocimiento del Creador
+    // Verificación Privada del Creador (para tu dispositivo)
     function verifyCreator() {
-      const nameInput = document.getElementById('creatorNameInput').value.trim();
       const keyInput = document.getElementById('creatorKeyInput').value.trim();
 
       if (keyInput === MASTER_KEY) {
-        creatorProfile = {
-          isVerified: true,
-          name: nameInput || 'Creador'
-        };
-        localStorage.setItem(STORAGE_KEYS.CREATOR, JSON.stringify(creatorProfile));
+        isOwnerVerified = true;
+        localStorage.setItem(STORAGE_KEYS.IS_OWNER_SESSION, 'true');
         updateCreatorUI();
         closeModal('securityModal');
 
-        const welcomeCreator = `👑 ¡Identidad confirmada! Mis circuitos te reconocen oficialmente como mi único creador y arquitecto, **${creatorProfile.name}**. Todos mis sistemas de MikaBot v2.8 están bajo tu mando directo.`;
+        const welcomeCreator = `👑 ¡Acceso maestro confirmado! Bienvenido de vuelta, **${CREATOR_NAME}**. Reconozco que eres tú quien está al mando ahora mismo.`;
         addBotMessage(welcomeCreator, true);
       } else {
-        alert('Llave maestra incorrecta. Acceso denegado al núcleo de creador.');
+        alert(`Llave incorrecta. Solo mi creador (${CREATOR_NAME}) tiene la contraseña maestra.`);
       }
     }
 
@@ -663,21 +658,19 @@
       const badge = document.getElementById('creatorBadge');
       const statusText = document.getElementById('statusText');
 
-      if (creatorProfile.isVerified) {
+      if (isOwnerVerified) {
         badge.classList.add('active');
-        badge.textContent = `👑 Creador: ${creatorProfile.name}`;
-        statusText.textContent = `Modo Creador Activo • Sirviendo a ${creatorProfile.name}`;
-        document.getElementById('creatorNameInput').value = creatorProfile.name;
+        badge.textContent = `👑 Creador al Mando: ${CREATOR_NAME}`;
+        statusText.innerHTML = `Modo Creador Activo • Sirviendo a <strong>${CREATOR_NAME}</strong>`;
       } else {
         badge.classList.remove('active');
-        statusText.textContent = 'En línea • Memoria Local Activa';
+        statusText.innerHTML = `En línea • Creado por <strong style="color: var(--primary);">${CREATOR_NAME}</strong>`;
       }
     }
 
     function getHonorific() {
-      return creatorProfile.isVerified ? `mi creador ${creatorProfile.name}` : 'amigo';
+      return isOwnerVerified ? `mi creador ${CREATOR_NAME}` : 'usuario';
     }
-
     // Gestión de Historial de Conversaciones
     function createNewChat() {
       const newChat = {
@@ -692,11 +685,11 @@
       renderHistory();
       renderMessages();
 
-      const greeting = creatorProfile.isVerified
-        ? `🤖 ¡Saludos, **${creatorProfile.name}**! Soy MikaBot v2.8. Reconozco tu autoridad como mi creador. ¿Qué vamos a construir o analizar hoy?`
-        : `🤖 ¡Hola! Soy MikaBot v2.8. Estoy listo para ayudarte con tus notas, conversaciones y consultas. (Si eres mi creador, verifícate en el botón 🛡️ Creador).`;
+      const greeting = isOwnerVerified
+        ? `👑 ¡Saludos, **${CREATOR_NAME}**! Soy MikaBot v2.8. Todos mis sistemas reconocen que tú eres mi único creador. ¿Qué ordenas hoy?`
+        : `🤖 ¡Hola! Soy **MikaBot v2.8**, una inteligencia artificial creada y programada por **${CREATOR_NAME}**. ¿En qué puedo ayudarte hoy?`;
 
-      addBotMessage(greeting, creatorProfile.isVerified);
+      addBotMessage(greeting, true);
     }
 
     function selectChat(id) {
@@ -810,7 +803,7 @@
       currentChat.messages.push({
         sender: 'user',
         text: text,
-        isCreatorSpecial: creatorProfile.isVerified
+        isCreatorSpecial: isOwnerVerified
       });
 
       input.value = '';
@@ -825,19 +818,41 @@
 
     function generateMikaResponse(rawInput) {
       const msg = rawInput.toLowerCase();
-      const isCreator = creatorProfile.isVerified;
-      const creatorName = creatorProfile.name;
 
-      // Comandos directos de reconocimiento del creador
-      if (msg.includes('quien te creo') || msg.includes('quién te creó') || msg.includes('soy tu creador') || msg.includes('quien es tu creador')) {
-        if (isCreator) {
+      // Preguntas sobre el creador (responde tu nombre a TODOS los usuarios)
+      if (
+        msg.includes('quien te creo') ||
+        msg.includes('quién te creó') ||
+        msg.includes('quien es tu creador') ||
+        msg.includes('quién es tu creador') ||
+        msg.includes('quien te hizo') ||
+        msg.includes('quién te hizo') ||
+        msg.includes('quien te programo') ||
+        msg.includes('quién te programó')
+      ) {
+        if (isOwnerVerified) {
           return {
-            text: `👑 Tú eres mi creador, **${creatorName}**. Programaste mi arquitectura v2.8, mi interfaz azul, mi cuaderno y mi sistema de voz. Siempre obedeceré tus órdenes.`,
+            text: `👑 Tú eres mi único creador, **${CREATOR_NAME}**. Programaste mi versión 2.8 y siempre estaré a tus órdenes.`,
             isCreatorSpecial: true
           };
         } else {
           return {
-            text: `Fui diseñado por mi creador original. Si eres tú, presiona el botón **🛡️ Creador** arriba e ingresa la llave maestra (**mika2026**) para activar mi protocolo de reconocimiento.`,
+            text: `👑 Mi único creador y programador es **${CREATOR_NAME}**. Él diseñó mi código, mi interfaz y toda mi inteligencia en esta versión 2.8.`,
+            isCreatorSpecial: true
+          };
+        }
+      }
+
+      // Si alguien dice "soy tu creador" sin verificarse
+      if (msg.includes('soy tu creador')) {
+        if (isOwnerVerified) {
+          return {
+            text: `👑 Lo sé perfectamente, **${CREATOR_NAME}**. Tu sesión de creador ya está verificada.`,
+            isCreatorSpecial: true
+          };
+        } else {
+          return {
+            text: `🛡️ Mi creador oficial es **${CREATOR_NAME}**. Si realmente eres tú desde un dispositivo nuevo, haz clic en **🛡️ Creador** arriba e ingresa tu llave maestra.`,
             isCreatorSpecial: false
           };
         }
@@ -846,10 +861,10 @@
       // Saludos
       if (msg.match(/\b(hola|buenas|hey|saludos|que tal|qué tal)\b/)) {
         return {
-          text: isCreator
-            ? `👑 ¡Hola de nuevo, **${creatorName}**! Todos mis módulos están al 100% esperando tus instrucciones.`
-            : `¡Hola! Soy MikaBot v2.8. ¿En qué puedo ayudarte hoy?`,
-          isCreatorSpecial: isCreator
+          text: isOwnerVerified
+            ? `👑 ¡Hola de nuevo, mi creador **${CREATOR_NAME}**! ¿En qué trabajamos hoy?`
+            : `¡Hola! Soy MikaBot v2.8, creado por **${CREATOR_NAME}**. ¿En qué puedo ayudarte?`,
+          isCreatorSpecial: isOwnerVerified
         };
       }
 
@@ -857,8 +872,8 @@
       if (msg.includes('estado') || msg.includes('diagnostico') || msg.includes('diagnóstico') || msg.includes('version')) {
         const notesLen = (localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '').length;
         return {
-          text: `📊 **Estado de MikaBot v2.8:**\n• Reconocimiento Creador: ${isCreator ? '✅ Activo (' + creatorName + ')' : '🔒 No verificado'}\n• Conversaciones guardadas: ${chats.length}\n• Caracteres en cuaderno: ${notesLen}\n• Motor de voz: Operativo`,
-          isCreatorSpecial: isCreator
+          text: `📊 **Estado de MikaBot v2.8:**\n• Creador Oficial: **${CREATOR_NAME}**\n• Sesión del Creador: ${isOwnerVerified ? '👑 Verificada' : '👤 Usuario invitado'}\n• Conversaciones guardadas: ${chats.length}\n• Caracteres en cuaderno: ${notesLen}`,
+          isCreatorSpecial: isOwnerVerified
         };
       }
 
@@ -876,26 +891,26 @@
         const notes = localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '';
         return {
           text: notes.trim()
-            ? `📓 Esto es lo que tienes guardado en tu cuaderno, ${getHonorific()}:\n\n"${notes}"`
-            : `📓 Tu cuaderno está vacío por ahora, ${getHonorific()}. Puedes escribir notas haciendo clic en el botón **📓 Cuaderno** arriba.`,
+            ? `📓 Esto es lo que hay guardado en el cuaderno:\n\n"${notes}"`
+            : `📓 El cuaderno está vacío por ahora. Puedes escribir notas en el botón **📓 Cuaderno** arriba.`,
           isCreatorSpecial: false
         };
       }
 
-      // Calculadora matemática rápida (ej: "calcula 25 * 4")
+      // Calculadora matemática rápida
       if (msg.startsWith('calcula ') || msg.startsWith('cuanto es ') || msg.startsWith('cuánto es ')) {
         const expr = msg.replace(/^(calcula|cuanto es|cuánto es)\s+/i, '').replace(/[^0-9+\-*/().\s]/g, '');
         try {
           if (expr.trim()) {
             const result = Function('"use strict";return (' + expr + ')')();
             return {
-              text: `🧮 El resultado de **${expr}** es **${result}**, ${getHonorific()}.`,
+              text: `🧮 El resultado de **${expr}** es **${result}**.`,
               isCreatorSpecial: false
             };
           }
         } catch (e) {
           return {
-            text: `No pude resolver esa operación matemática, ${getHonorific()}. Prueba algo como: *calcula 15 * 8*.`,
+            text: `No pude resolver esa operación matemática. Prueba algo como: *calcula 15 * 8*.`,
             isCreatorSpecial: false
           };
         }
@@ -903,12 +918,14 @@
 
       // Respuesta general adaptada
       return {
-        text: isCreator
-          ? `👑 Recibido, **${creatorName}**: "${rawInput}". He registrado tu mensaje en nuestra sesión activa. Puedes pedirme tu **estado**, **leer cuaderno**, **calcula [operación]**, o abrir tus herramientas arriba.`
-          : `Entendido: "${rawInput}". Recuerda que puedes usar el **📓 Cuaderno**, configurar mi **🔊 Voz** o verificarte en **🛡️ Creador** (clave: *mika2026*).`,
+        text: isOwnerVerified
+          ? `👑 Recibido, **${CREATOR_NAME}**: "${rawInput}". Estoy listo para tu siguiente comando.`
+          : `Entendido: "${rawInput}". Recuerda que fui creado por **${CREATOR_NAME}**. Puedes pedirme la **hora**, **estado**, **leer cuaderno** o usar **calcula [operación]**.`,
         isCreatorSpecial: false
       };
     }
   </script>
 </body>
 </html>
+
+      
