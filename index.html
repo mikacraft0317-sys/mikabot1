@@ -1079,3 +1079,17 @@
           return {
             text: `No pude resolver esa operación matemática. Prueba algo como: *calcula 15 * 8*.`,
             isCreatorSpecial: false
+          };
+        }
+      }
+
+      return {
+        text: isOwnerVerified
+          ? `👑 Recibido, **${CREATOR_NAME}**: "${rawInput}". Estoy listo para tu siguiente comando.`
+          : `Entendido: "${rawInput}". Recuerda que fui creado por **${CREATOR_NAME}**. Puedes pedirme la **hora**, **estado**, **leer cuaderno**, subir fotos con **+** o usar **calcula [operación]**.`,
+        isCreatorSpecial: false
+      };
+    }
+  </script>
+</body>
+</html>
