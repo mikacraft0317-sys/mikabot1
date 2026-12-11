@@ -11,7 +11,7 @@
       --bg-blue-bottom: #063970;
       --cyan-neon: #22d3ee;
       --visor-dark: #071324;
-      --msg-bot-bg: rgba(7, 25, 52, 0.72);
+      --msg-bot-bg: rgba(7, 25, 52, 0.78);
       --msg-user-bg: #0284c7;
       --creator-gold: #fbbf24;
       --text-white: #ffffff;
@@ -34,7 +34,6 @@
       overflow: hidden;
     }
 
-    /* Barra Lateral Izquierda Oscura */
     .sidebar {
       width: 240px;
       background-color: var(--bg-sidebar);
@@ -69,11 +68,6 @@
       font-size: 0.85rem;
       cursor: pointer;
       text-align: left;
-      box-shadow: 0 2px 10px rgba(34, 211, 238, 0.3);
-    }
-
-    .btn-side-primary:hover {
-      filter: brightness(1.08);
     }
 
     .side-search {
@@ -130,10 +124,6 @@
       font-size: 0.85rem;
     }
 
-    .btn-del-chat:hover {
-      color: #f87171;
-    }
-
     .sidebar-tools {
       display: flex;
       flex-direction: column;
@@ -152,15 +142,12 @@
       font-size: 0.82rem;
       cursor: pointer;
       text-align: left;
-      transition: all 0.2s;
     }
 
     .btn-side-tool:hover {
       border-color: var(--cyan-neon);
-      background-color: #1d304f;
     }
 
-    /* Contenedor Principal Azul */
     .main-area {
       flex: 1;
       display: flex;
@@ -169,7 +156,6 @@
       position: relative;
     }
 
-    /* Cabecera Centrada con la Carita de MikaBot AI */
     .bot-header {
       padding: 18px 20px 10px;
       display: flex;
@@ -192,7 +178,6 @@
       cursor: pointer;
     }
 
-    /* Marco Celeste y Visor Oscuro del Robot */
     .mika-avatar-frame {
       width: 82px;
       height: 64px;
@@ -201,7 +186,6 @@
       padding: 5px;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 15px rgba(34, 211, 238, 0.45);
       position: relative;
-      transition: transform 0.3s ease;
     }
 
     .mika-visor {
@@ -214,7 +198,6 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      overflow: hidden;
     }
 
     .mika-eyes {
@@ -229,7 +212,6 @@
       background-color: #22d3ee;
       border-radius: 50%;
       box-shadow: 0 0 8px #22d3ee;
-      transition: all 0.25s ease;
       animation: mikaBlink 4.2s infinite;
     }
 
@@ -238,10 +220,8 @@
       height: 7px;
       border-bottom: 2.5px solid #22d3ee;
       border-radius: 0 0 12px 12px;
-      transition: all 0.2s ease;
     }
 
-    /* Estado: Hablando */
     .mika-avatar-frame.talking .mika-mouth {
       height: 9px;
       background-color: #22d3ee;
@@ -249,7 +229,6 @@
       animation: mikaTalk 0.22s infinite alternate;
     }
 
-    /* Estado: Dormido (tras 1 minuto sin escribir) */
     .mika-avatar-frame.sleeping .mika-eye {
       animation: none;
       height: 3px;
@@ -275,7 +254,6 @@
       font-weight: bold;
       color: #bae6fd;
       opacity: 0;
-      pointer-events: none;
     }
 
     .mika-avatar-frame.sleeping .sleep-zzz {
@@ -302,16 +280,11 @@
       margin-top: 8px;
       font-size: 1.05rem;
       font-weight: 700;
-      letter-spacing: 0.3px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
     .bot-status {
       font-size: 0.78rem;
       color: var(--text-soft);
-      display: flex;
-      align-items: center;
-      gap: 6px;
       margin-top: 2px;
     }
 
@@ -330,7 +303,6 @@
       color: var(--creator-gold);
       font-weight: bold;
     }
-    /* Área de Mensajes del Chat */
     .chat-box {
       flex: 1;
       padding: 16px 24px;
@@ -356,7 +328,6 @@
       border: 1px solid rgba(34, 211, 238, 0.25);
       color: #f8fafc;
       border-bottom-left-radius: 4px;
-      backdrop-filter: blur(4px);
     }
 
     .message.user {
@@ -381,7 +352,6 @@
       border: 1px solid rgba(34, 211, 238, 0.35);
     }
 
-    /* Barra de Entrada Inferior con Botón + */
     .input-area {
       padding: 14px 24px 18px;
       display: flex;
@@ -404,13 +374,11 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: all 0.2s;
     }
 
     .btn-attach:hover {
       background-color: rgba(34, 211, 238, 0.15);
       border-color: var(--cyan-neon);
-      transform: scale(1.05);
     }
 
     .input-area input[type="text"] {
@@ -424,13 +392,8 @@
       outline: none;
     }
 
-    .input-area input[type="text"]::placeholder {
-      color: #94a3b8;
-    }
-
     .input-area input[type="text"]:focus {
       border-color: var(--cyan-neon);
-      box-shadow: 0 0 10px rgba(34, 211, 238, 0.3);
     }
 
     .btn-send {
@@ -443,15 +406,8 @@
       font-size: 0.92rem;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.15s, filter 0.2s;
     }
 
-    .btn-send:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
-    }
-
-    /* Ventanas Modales (Cuaderno, Voces y Acceso Creador) */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -476,7 +432,6 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     }
 
     .modal-header {
@@ -546,7 +501,6 @@
 </head>
 <body>
 
-  <!-- Barra Lateral Oscura (Historial y Herramientas) -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
       <span>MikaBot AI v2.8</span>
@@ -563,7 +517,6 @@
     </div>
   </aside>
 
-  <!-- Panel Principal Azul con Robot Animado -->
   <main class="main-area">
     <header class="bot-header">
       <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
@@ -581,7 +534,7 @@
 
       <div class="bot-title">MikaBot AI</div>
       <div class="bot-status" id="botStatusText">En línea • Despierto</div>
-      <div class="creator-pill" id="creatorPill">Creado por <strong id="pillCreatorName">Mi Creador</strong></div>
+      <div class="creator-pill" id="creatorPill">Creado por <strong id="pillCreatorName">MikaCraft</strong></div>
     </header>
 
     <section class="chat-box" id="chatBox"></section>
@@ -594,7 +547,6 @@
     </footer>
   </main>
 
-  <!-- Modal Cuaderno -->
   <div class="modal-overlay" id="notebookModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -609,7 +561,6 @@
     </div>
   </div>
 
-  <!-- Modal Voces -->
   <div class="modal-overlay" id="voiceModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -629,7 +580,6 @@
     </div>
   </div>
 
-  <!-- Modal Verificación Privada del Creador -->
   <div class="modal-overlay" id="securityModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -646,11 +596,8 @@
     </div>
   </div>
   <script>
-    // =========================================================================
-    // CONFIGURACIÓN PRINCIPAL DEL CREADOR (CAMBIA TU NOMBRE AQUÍ)
-    // =========================================================================
-    const CREATOR_NAME = 'mika'; // <-- Pon tu nombre o apodo aquí
-    const MASTER_KEY = 'mika111.';
+    const CREATOR_NAME = 'MikaCraft';
+    const MASTER_KEY = 'mika2026';
 
     const STORAGE_KEYS = {
       CHATS: 'mikabot_ai_v28_chats',
@@ -667,7 +614,6 @@
     let sleepTimer = null;
     let isSleeping = false;
 
-    // Inicialización al cargar la página
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('pillCreatorName').textContent = CREATOR_NAME;
       loadNotebook();
@@ -704,7 +650,6 @@
       });
     });
 
-    // Sistema de Sueño Automático (1 minuto = 60,000 ms de inactividad)
     function resetSleepTimer() {
       clearTimeout(sleepTimer);
       sleepTimer = setTimeout(() => {
@@ -732,7 +677,6 @@
       status.textContent = 'En línea • Despierto';
     }
 
-    // Control de Barra Lateral y Modales
     function toggleSidebar() {
       wakeUpBot();
       document.getElementById('sidebar').classList.toggle('open');
@@ -747,7 +691,6 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    // Sistema de Cuaderno Local
     function loadNotebook() {
       const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '';
       document.getElementById('notebookText').value = savedNotes;
@@ -760,7 +703,6 @@
       addBotMessage(`He guardado los apuntes en mi memoria local, ${getHonorific()}.`);
     }
 
-    // Sistema de Voces (Web Speech API)
     function initVoices() {
       const populate = () => {
         availableVoices = speechSynthesis.getVoices();
@@ -815,7 +757,6 @@
       speakText(`Hola ${getHonorific()}, soy MikaBot AI versión 2.8, creado por ${CREATOR_NAME}.`);
     }
 
-    // Verificación Privada del Creador (para tu dispositivo)
     function verifyCreator() {
       const keyInput = document.getElementById('creatorKeyInput').value.trim();
 
@@ -846,7 +787,6 @@
     function getHonorific() {
       return isOwnerVerified ? `mi creador ${CREATOR_NAME}` : 'usuario';
     }
-    // Gestión de Historial de Conversaciones y Buscador
     function createNewChat() {
       wakeUpBot();
       const newChat = {
@@ -983,7 +923,6 @@
       speakText(text);
     }
 
-    // Subir y mostrar fotos desde el botón "+"
     function handleImageUpload(event) {
       wakeUpBot();
       const file = event.target.files[0];
@@ -1021,7 +960,6 @@
       event.target.value = '';
     }
 
-    // Procesamiento de Mensajes y Cerebro Local
     function sendMessage() {
       wakeUpBot();
       const input = document.getElementById('userInput');
@@ -1055,7 +993,6 @@
     function generateMikaResponse(rawInput) {
       const msg = rawInput.toLowerCase();
 
-      // Preguntas sobre el creador (responde tu nombre a TODOS los usuarios)
       if (
         msg.includes('quien te creo') ||
         msg.includes('quién te creó') ||
@@ -1079,7 +1016,6 @@
         }
       }
 
-      // Si alguien dice "soy tu creador" sin verificarse
       if (msg.includes('soy tu creador')) {
         if (isOwnerVerified) {
           return {
@@ -1094,7 +1030,6 @@
         }
       }
 
-      // Saludos
       if (msg.match(/\b(hola|buenas|hey|saludos|que tal|qué tal)\b/)) {
         return {
           text: isOwnerVerified
@@ -1104,7 +1039,6 @@
         };
       }
 
-      // Estado del sistema / Diagnóstico
       if (msg.includes('estado') || msg.includes('diagnostico') || msg.includes('diagnóstico') || msg.includes('version')) {
         const notesLen = (localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '').length;
         return {
@@ -1113,7 +1047,6 @@
         };
       }
 
-      // Hora y Fecha actual
       if (msg.includes('hora') || msg.includes('fecha') || msg.includes('dia es') || msg.includes('día es')) {
         const now = new Date();
         return {
@@ -1122,7 +1055,6 @@
         };
       }
 
-      // Leer cuaderno desde el chat
       if (msg.includes('leer cuaderno') || msg.includes('mis notas') || msg.includes('ver notas')) {
         const notes = localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '';
         return {
@@ -1133,6 +1065,17 @@
         };
       }
 
-      // Calculadora matemática rápida
       if (msg.startsWith('calcula ') || msg.startsWith('cuanto es ') || msg.startsWith('cuánto es ')) {
         const expr = msg.replace(/^(calcula|cuanto es|cuánto es)\s+/i, '').replace(/[^0-9+\-*/().\s]/g, '');
+        try {
+          if (expr.trim()) {
+            const result = Function('"use strict";return (' + expr + ')')();
+            return {
+              text: `🧮 El resultado de **${expr}** es **${result}**.`,
+              isCreatorSpecial: false
+            };
+          }
+        } catch (e) {
+          return {
+            text: `No pude resolver esa operación matemática. Prueba algo como: *calcula 15 * 8*.`,
+            isCreatorSpecial: false
