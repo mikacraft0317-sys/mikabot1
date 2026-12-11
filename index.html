@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MikaBot v2.8 - Edición Oficial</title>
+  <title>MikaBot AI v2.8</title>
   <style>
     :root {
-      --bg-dark: #0b1120;
-      --bg-panel: #111827;
-      --bg-card: #1e293b;
-      --primary: #38bdf8;
-      --primary-glow: rgba(56, 189, 248, 0.4);
+      --bg-sidebar: #0d1626;
+      --bg-blue-top: #1089e8;
+      --bg-blue-bottom: #063970;
+      --cyan-neon: #22d3ee;
+      --visor-dark: #071324;
+      --msg-bot-bg: rgba(7, 25, 52, 0.72);
+      --msg-user-bg: #0284c7;
       --creator-gold: #fbbf24;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: #334155;
-      --danger: #ef4444;
-      --success: #22c55e;
+      --text-white: #ffffff;
+      --text-soft: #bae6fd;
+      --border-sidebar: #1e293b;
     }
 
     * {
@@ -27,97 +27,141 @@
     }
 
     body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-blue-top) 0%, var(--bg-blue-bottom) 100%);
+      color: var(--text-white);
       display: flex;
       height: 100vh;
       overflow: hidden;
     }
 
-    /* Barra Lateral (Historial de Conversaciones) */
+    /* Barra Lateral Izquierda Oscura (Estilo de la foto) */
     .sidebar {
-      width: 270px;
-      background-color: var(--bg-panel);
-      border-right: 1px solid var(--border);
+      width: 240px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-sidebar);
       display: flex;
       flex-direction: column;
-      padding: 15px;
+      padding: 16px 12px;
+      gap: 10px;
+      z-index: 30;
       transition: transform 0.3s ease;
-      z-index: 20;
     }
 
-    .sidebar-header {
+    .sidebar-brand {
+      font-weight: bold;
+      font-size: 0.95rem;
+      color: var(--text-white);
+      padding: 4px 6px 10px;
+      border-bottom: 1px solid var(--border-sidebar);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 15px;
     }
 
-    .btn-new-chat {
+    .btn-side-primary {
       width: 100%;
-      padding: 10px;
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #fff;
+      padding: 10px 12px;
+      background: linear-gradient(90deg, #0ea5e9, #22d3ee);
+      color: #041224;
       border: none;
-      border-radius: 8px;
-      font-weight: bold;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 12px var(--primary-glow);
-      transition: transform 0.15s;
+      text-align: left;
+      box-shadow: 0 2px 10px rgba(34, 211, 238, 0.3);
     }
 
-    .btn-new-chat:hover {
-      transform: translateY(-1px);
+    .btn-side-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .side-search {
+      width: 100%;
+      background-color: #131f33;
+      border: 1px solid #24344d;
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      outline: none;
     }
 
     .history-list {
       flex: 1;
       overflow-y: auto;
-      margin-top: 15px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      margin-top: 4px;
     }
 
     .history-item {
-      padding: 10px;
-      background-color: var(--bg-card);
+      padding: 8px 10px;
+      background-color: #131f33;
       border: 1px solid transparent;
-      border-radius: 8px;
+      border-radius: 6px;
       cursor: pointer;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
+      color: #cbd5e1;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      color: var(--text-muted);
     }
 
     .history-item.active, .history-item:hover {
-      border-color: var(--primary);
-      color: var(--text-main);
+      border-color: var(--cyan-neon);
+      color: #fff;
+      background-color: #182842;
     }
 
     .history-title {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 180px;
+      max-width: 165px;
     }
 
     .btn-del-chat {
       background: none;
       border: none;
-      color: var(--danger);
+      color: #94a3b8;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
 
-    /* Contenedor Principal */
-    .main-container {
+    .btn-del-chat:hover {
+      color: #f87171;
+    }
+
+    .sidebar-tools {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-sidebar);
+    }
+
+    .btn-side-tool {
+      width: 100%;
+      padding: 9px 12px;
+      background-color: #16243b;
+      color: #e2e8f0;
+      border: 1px solid #263959;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .btn-side-tool:hover {
+      border-color: var(--cyan-neon);
+      background-color: #1d304f;
+    }
+
+    /* Contenedor Principal Azul */
+    .main-area {
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -125,30 +169,9 @@
       position: relative;
     }
 
-    /* Cabecera y Cara del Robot */
-    .top-bar {
-      background-color: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .bot-identity {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    /* Cara Azul Animada de MikaBot */
-    .robot-face {
-      width: 48px;
-      height: 48px;
-      background: radial-gradient(circle at 30% 30%, #38bdf8, #0369a1);
-      border-radius: 14px;
-      border: 2px solid #7dd3fc;
-      box-shadow: 0 0 15px var(--primary-glow);
+    /* Cabecera Centrada con la Carita de MikaBot AI */
+    .bot-header {
+      padding: 18px 20px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -156,98 +179,161 @@
       position: relative;
     }
 
-    .robot-eyes {
+    .mobile-menu-btn {
+      display: none;
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      background: rgba(7, 19, 36, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* Marco Celeste y Visor Oscuro del Robot (Exacto a la foto) */
+    .mika-avatar-frame {
+      width: 82px;
+      height: 64px;
+      background: linear-gradient(145deg, #22d3ee, #0284c7);
+      border-radius: 16px;
+      padding: 5px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 15px rgba(34, 211, 238, 0.45);
+      position: relative;
+      transition: transform 0.3s ease;
+    }
+
+    .mika-visor {
+      width: 100%;
+      height: 100%;
+      background-color: var(--visor-dark);
+      border-radius: 12px;
       display: flex;
-      gap: 10px;
-      margin-bottom: 4px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
     }
 
-    .eye {
-      width: 9px;
-      height: 9px;
-      background-color: #ffffff;
+    .mika-eyes {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 5px;
+    }
+
+    .mika-eye {
+      width: 12px;
+      height: 12px;
+      background-color: #22d3ee;
       border-radius: 50%;
-      box-shadow: 0 0 6px #fff;
-      animation: blink 4s infinite;
+      box-shadow: 0 0 8px #22d3ee;
+      transition: all 0.25s ease;
+      animation: mikaBlink 4.2s infinite;
     }
 
-    .robot-mouth {
+    .mika-mouth {
       width: 18px;
-      height: 5px;
-      border-bottom: 2.5px solid #ffffff;
-      border-radius: 0 0 10px 10px;
-      transition: all 0.2s;
+      height: 7px;
+      border-bottom: 2.5px solid #22d3ee;
+      border-radius: 0 0 12px 12px;
+      transition: all 0.2s ease;
     }
 
-    .robot-face.talking .robot-mouth {
-      height: 8px;
-      background-color: #fff;
+    /* Estado: Hablando */
+    .mika-avatar-frame.talking .mika-mouth {
+      height: 9px;
+      background-color: #22d3ee;
       border-radius: 50%;
-      animation: talk 0.25s infinite alternate;
+      animation: mikaTalk 0.22s infinite alternate;
     }
 
-    @keyframes blink {
+    /* Estado: Dormido (tras 1 minuto sin escribir) */
+    .mika-avatar-frame.sleeping .mika-eye {
+      animation: none;
+      height: 3px;
+      width: 13px;
+      border-radius: 2px;
+      background-color: #38bdf8;
+      box-shadow: none;
+      transform: translateY(2px);
+    }
+
+    .mika-avatar-frame.sleeping .mika-mouth {
+      width: 8px;
+      height: 8px;
+      border: 2px solid #38bdf8;
+      border-radius: 50%;
+    }
+
+    .sleep-zzz {
+      position: absolute;
+      top: -6px;
+      right: -12px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #bae6fd;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mika-avatar-frame.sleeping .sleep-zzz {
+      animation: floatZzz 2.2s infinite ease-in-out;
+    }
+
+    @keyframes mikaBlink {
       0%, 94%, 100% { transform: scaleY(1); }
-      97% { transform: scaleY(0.1); }
+      97% { transform: scaleY(0.08); }
     }
 
-    @keyframes talk {
+    @keyframes mikaTalk {
       from { transform: scaleY(0.4); }
       to { transform: scaleY(1.2); }
     }
 
-    .bot-info h1 {
-      font-size: 1.1rem;
+    @keyframes floatZzz {
+      0% { opacity: 0; transform: translate(0, 4px) scale(0.8); }
+      50% { opacity: 1; transform: translate(4px, -6px) scale(1.1); }
+      100% { opacity: 0; transform: translate(8px, -14px) scale(0.9); }
+    }
+
+    .bot-title {
+      margin-top: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .bot-status {
+      font-size: 0.78rem;
+      color: var(--text-soft);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      margin-top: 2px;
     }
 
-    .badge-version {
+    .creator-pill {
+      margin-top: 5px;
       font-size: 0.72rem;
-      background-color: #0284c7;
-      padding: 2px 6px;
-      border-radius: 6px;
+      background: rgba(7, 19, 36, 0.65);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: #e0f2fe;
     }
 
-    .badge-creator {
-      font-size: 0.72rem;
-      background-color: rgba(251, 191, 36, 0.2);
+    .creator-pill.verified-owner {
+      border-color: var(--creator-gold);
       color: var(--creator-gold);
-      border: 1px solid var(--creator-gold);
-      padding: 2px 8px;
-      border-radius: 6px;
-      display: none;
+      font-weight: bold;
     }
-
-    .badge-creator.active {
-      display: inline-block;
-    }
-
-    .top-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-tool {
-      background-color: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      transition: background 0.2s;
-    }
-
-    .btn-tool:hover {
-      background-color: #283548;
-      border-color: var(--primary);
-    }
-    /* Área de Mensajes */
+    /* Área de Mensajes del Chat */
     .chat-box {
       flex: 1;
-      padding: 20px;
+      padding: 16px 24px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -255,83 +341,92 @@
     }
 
     .message {
-      max-width: 78%;
+      max-width: 75%;
       padding: 12px 16px;
       border-radius: 14px;
       line-height: 1.5;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       word-wrap: break-word;
-      position: relative;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
     }
 
     .message.bot {
       align-self: flex-start;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
+      background-color: var(--msg-bot-bg);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      color: #f8fafc;
       border-bottom-left-radius: 4px;
+      backdrop-filter: blur(4px);
     }
 
     .message.user {
       align-self: flex-end;
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #fff;
+      background-color: var(--msg-user-bg);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
       border-bottom-right-radius: 4px;
     }
 
-    .message.creator-msg {
+    .message.creator-highlight {
       border: 1px solid var(--creator-gold);
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.15);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
     }
 
-    /* Barra de Entrada */
+    /* Barra de Entrada Inferior */
     .input-area {
-      background-color: var(--bg-panel);
-      border-top: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 14px 24px 18px;
       display: flex;
       gap: 10px;
       align-items: center;
+      background: linear-gradient(180deg, transparent, rgba(5, 22, 48, 0.7));
     }
 
     .input-area input {
       flex: 1;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 12px 16px;
+      background-color: rgba(7, 19, 36, 0.85);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #ffffff;
+      padding: 13px 16px;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
     }
 
+    .input-area input::placeholder {
+      color: #94a3b8;
+    }
+
     .input-area input:focus {
-      border-color: var(--primary);
+      border-color: var(--cyan-neon);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.3);
     }
 
     .btn-send {
-      background-color: var(--primary);
-      color: #0f172a;
+      background: linear-gradient(135deg, #22d3ee, #0284c7);
+      color: #041224;
       border: none;
-      padding: 12px 20px;
+      padding: 13px 22px;
       border-radius: 10px;
-      font-weight: bold;
+      font-weight: 700;
+      font-size: 0.92rem;
       cursor: pointer;
-      transition: opacity 0.2s;
+      transition: transform 0.15s, filter 0.2s;
     }
 
     .btn-send:hover {
-      opacity: 0.9;
+      filter: brightness(1.1);
+      transform: translateY(-1px);
     }
 
-    /* Ventanas Modales (Cuaderno, Voces y Seguridad Creador) */
+    /* Ventanas Modales (Cuaderno, Voces y Acceso Creador) */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(3, 10, 22, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
     }
 
     .modal-overlay.open {
@@ -339,23 +434,23 @@
     }
 
     .modal-card {
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border);
+      background-color: var(--bg-sidebar);
+      border: 1px solid #24344d;
       border-radius: 14px;
       width: 90%;
-      max-width: 480px;
+      max-width: 440px;
       padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     }
 
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #1e293b;
       padding-bottom: 10px;
     }
 
@@ -367,34 +462,34 @@
 
     .modal-body textarea, .modal-body select, .modal-body input {
       width: 100%;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
+      background-color: #131f33;
+      border: 1px solid #263959;
+      color: #ffffff;
       padding: 10px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .modal-body textarea {
-      height: 160px;
+      height: 150px;
       resize: vertical;
     }
 
     .btn-close {
       background: none;
       border: none;
-      color: var(--text-muted);
+      color: #94a3b8;
       font-size: 1.2rem;
       cursor: pointer;
     }
 
     .btn-save {
-      background-color: var(--success);
-      color: #fff;
+      background: linear-gradient(90deg, #0ea5e9, #22d3ee);
+      color: #041224;
       border: none;
       padding: 10px;
       border-radius: 8px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -407,55 +502,60 @@
       .sidebar.open {
         transform: translateX(0);
       }
+      .mobile-menu-btn {
+        display: block;
+      }
+      .message {
+        max-width: 86%;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- Barra Lateral de Historial -->
+  <!-- Barra Lateral Oscura (Historial y Herramientas) -->
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <strong>Historial Guardado</strong>
-      <button class="btn-close" onclick="toggleSidebar()">✕</button>
+    <div class="sidebar-brand">
+      <span>MikaBot AI v2.8</span>
+      <button class="btn-close" onclick="toggleSidebar()" style="font-size: 1rem;">✕</button>
     </div>
-    <button class="btn-new-chat" onclick="createNewChat()">+ Nueva Conversación</button>
+    <button class="btn-side-primary" onclick="createNewChat()">+ Nuevo Chat</button>
+    <input type="text" class="side-search" id="searchHistory" placeholder="Buscar chat..." oninput="filterHistory()" />
     <div class="history-list" id="historyList"></div>
+
+    <div class="sidebar-tools">
+      <button class="btn-side-tool" onclick="openModal('notebookModal')">📓 Cuaderno de Notas</button>
+      <button class="btn-side-tool" onclick="openModal('voiceModal')">🔊 Ajustes de Voz</button>
+      <button class="btn-side-tool" onclick="openModal('securityModal')">👑 Reconocer Creador</button>
+    </div>
   </aside>
 
-  <!-- Panel Principal -->
-  <main class="main-container">
-    <header class="top-bar">
-      
-        <button class="btn-tool" onclick="toggleSidebar()">☰</button>
-        <div class="robot-face" id="robotFace">
-          <div class="robot-eyes">
-            <div class="eye"></div>
-            <div class="eye"></div>
+  <!-- Panel Principal Azul con Robot Animado -->
+  <main class="main-area">
+    <header class="bot-header">
+      <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+
+      <div class="mika-avatar-frame" id="mikaAvatar">
+        <div class="sleep-zzz">Zzz</div>
+        <div class="mika-visor">
+          <div class="mika-eyes">
+            <div class="mika-eye"></div>
+            <div class="mika-eye"></div>
           </div>
-          <div class="robot-mouth"></div>
-        </div>
-        <div class="bot-info">
-          <h1>
-            MikaBot
-            <span class="badge-version">v2.8</span>
-            <span class="badge-creator" id="creatorBadge">👑 Modo Creador</span>
-          </h1>
-          <small id="statusText" style="color: var(--text-muted);">En línea • Creado por <strong id="headerCreatorName" style="color: var(--primary);">Mi Creador</strong></small>
+          <div class="mika-mouth"></div>
         </div>
       </div>
 
-      <div class="top-actions">
-        <button class="btn-tool" onclick="openModal('notebookModal')">📓 Cuaderno</button>
-        <button class="btn-tool" onclick="openModal('voiceModal')">🔊 Voz</button>
-        <button class="btn-tool" onclick="openModal('securityModal')">🛡️ Creador</button>
-      </div>
+      <div class="bot-title">MikaBot AI</div>
+      <div class="bot-status" id="botStatusText">En línea • Despierto</div>
+      <div class="creator-pill" id="creatorPill">Creado por <strong id="pillCreatorName">Mi Creador</strong></div>
     </header>
 
     <section class="chat-box" id="chatBox"></section>
 
     <footer class="input-area">
       <input type="text" id="userInput" placeholder="Escribe un mensaje a MikaBot..." autocomplete="off" />
-      <button class="btn-send" id="sendBtn" onclick="sendMessage()">Enviar</button>
+      <button class="btn-send" onclick="sendMessage()">Enviar</button>
     </footer>
   </main>
 
@@ -463,18 +563,18 @@
   <div class="modal-overlay" id="notebookModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>📓 Cuaderno de Notas de MikaBot</h3>
+        <h3>📓 Cuaderno de Notas</h3>
         <button class="btn-close" onclick="closeModal('notebookModal')">✕</button>
       </div>
       <div class="modal-body">
-        <small style="color: var(--text-muted);">Guarda apuntes, ideas o comandos secretos aquí. Se guardan automáticamente.</small>
+        <small style="color: #94a3b8;">Tus apuntes se guardan en la memoria local de este navegador.</small>
         <textarea id="notebookText" placeholder="Escribe tus notas aquí..."></textarea>
-        <button class="btn-save" onclick="saveNotebook()">Guardar Notas</button>
+        <button class="btn-save" onclick="saveNotebook()">Guardar en Memoria</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Sistema de Voces -->
+  <!-- Modal Voces -->
   <div class="modal-overlay" id="voiceModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -482,31 +582,31 @@
         <button class="btn-close" onclick="closeModal('voiceModal')">✕</button>
       </div>
       <div class="modal-body">
-        <label><input type="checkbox" id="voiceEnabled" checked /> Activar voz de MikaBot</label>
-        <label>Seleccionar Voz:</label>
+        <label style="font-size: 0.85rem;"><input type="checkbox" id="voiceEnabled" checked /> Activar voz de MikaBot</label>
+        <label style="font-size: 0.85rem;">Seleccionar Voz:</label>
         <select id="voiceSelect"></select>
-        <label>Tono (Pitch): <span id="pitchVal">1.1</span></label>
+        <label style="font-size: 0.85rem;">Tono: <span id="pitchVal">1.1</span></label>
         <input type="range" id="voicePitch" min="0.5" max="1.8" step="0.1" value="1.1" />
-        <label>Velocidad (Rate): <span id="rateVal">1.0</span></label>
+        <label style="font-size: 0.85rem;">Velocidad: <span id="rateVal">1.0</span></label>
         <input type="range" id="voiceRate" min="0.6" max="1.6" step="0.1" value="1.0" />
         <button class="btn-save" onclick="testVoice()">Probar Voz</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Seguridad y Reconocimiento del Creador -->
+  <!-- Modal Verificación Privada del Creador -->
   <div class="modal-overlay" id="securityModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>🛡️ Acceso Privado del Creador</h3>
+        <h3>👑 Verificación del Creador</h3>
         <button class="btn-close" onclick="closeModal('securityModal')">✕</button>
       </div>
       <div class="modal-body">
-        <p style="font-size: 0.88rem; color: var(--text-muted);">
-          Todos los usuarios ya saben quién es mi creador. Si eres tú usando este dispositivo, ingresa tu llave maestra (<strong>mika2026</strong>) para activar tu corona dorada.
+        <p style="font-size: 0.84rem; color: #cbd5e1;">
+          Todos los usuarios ya saben quién es mi creador. Si eres tú usando este dispositivo, escribe la llave maestra (<strong>mika2026</strong>) para activar tu sesión de jefe.
         </p>
         <input type="password" id="creatorKeyInput" placeholder="Llave maestra del creador" />
-        <button class="btn-save" onclick="verifyCreator()">Activar Modo Creador</button>
+        <button class="btn-save" onclick="verifyCreator()">Confirmar Identidad</button>
       </div>
     </div>
   </div>
@@ -515,13 +615,13 @@
     // CONFIGURACIÓN PRINCIPAL DEL CREADOR (CAMBIA TU NOMBRE AQUÍ)
     // =========================================================================
     const CREATOR_NAME = 'mika'; // <-- Pon tu nombre o apodo aquí
-    const MASTER_KEY = 'mika2026';
+    const MASTER_KEY = 'mika111.';
 
     const STORAGE_KEYS = {
-      CHATS: 'mikabot_v28_chats',
-      ACTIVE_ID: 'mikabot_v28_active_chat',
-      NOTEBOOK: 'mikabot_v28_notebook',
-      IS_OWNER_SESSION: 'mikabot_v28_owner_verified'
+      CHATS: 'mikabot_ai_v28_chats',
+      ACTIVE_ID: 'mikabot_ai_v28_active_chat',
+      NOTEBOOK: 'mikabot_ai_v28_notebook',
+      IS_OWNER_SESSION: 'mikabot_ai_v28_owner_verified'
     };
 
     let chats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHATS)) || [];
@@ -529,13 +629,16 @@
     let isOwnerVerified = localStorage.getItem(STORAGE_KEYS.IS_OWNER_SESSION) === 'true';
 
     let availableVoices = [];
+    let sleepTimer = null;
+    let isSleeping = false;
 
     // Inicialización al cargar la página
     window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('headerCreatorName').textContent = CREATOR_NAME;
+      document.getElementById('pillCreatorName').textContent = CREATOR_NAME;
       loadNotebook();
       initVoices();
       updateCreatorUI();
+      resetSleepTimer();
 
       if (chats.length === 0) {
         createNewChat();
@@ -547,8 +650,14 @@
         renderMessages();
       }
 
-      document.getElementById('userInput').addEventListener('keypress', (e) => {
+      const userInput = document.getElementById('userInput');
+      userInput.addEventListener('keypress', (e) => {
+        wakeUpBot();
         if (e.key === 'Enter') sendMessage();
+      });
+
+      userInput.addEventListener('input', () => {
+        wakeUpBot();
       });
 
       document.getElementById('voicePitch').addEventListener('input', (e) => {
@@ -560,12 +669,42 @@
       });
     });
 
+    // Sistema de Sueño Automático (1 minuto = 60,000 ms de inactividad)
+    function resetSleepTimer() {
+      clearTimeout(sleepTimer);
+      sleepTimer = setTimeout(() => {
+        goToSleep();
+      }, 60000);
+    }
+
+    function goToSleep() {
+      if (isSleeping) return;
+      isSleeping = true;
+      const avatar = document.getElementById('mikaAvatar');
+      const status = document.getElementById('botStatusText');
+      avatar.classList.remove('talking');
+      avatar.classList.add('sleeping');
+      status.textContent = 'Durmiendo... (Zzz)';
+    }
+
+    function wakeUpBot() {
+      resetSleepTimer();
+      if (!isSleeping) return;
+      isSleeping = false;
+      const avatar = document.getElementById('mikaAvatar');
+      const status = document.getElementById('botStatusText');
+      avatar.classList.remove('sleeping');
+      status.textContent = 'En línea • Despierto';
+    }
+
     // Control de Barra Lateral y Modales
     function toggleSidebar() {
+      wakeUpBot();
       document.getElementById('sidebar').classList.toggle('open');
     }
 
     function openModal(id) {
+      wakeUpBot();
       document.getElementById(id).classList.add('open');
     }
 
@@ -583,7 +722,7 @@
       const text = document.getElementById('notebookText').value;
       localStorage.setItem(STORAGE_KEYS.NOTEBOOK, text);
       closeModal('notebookModal');
-      addBotMessage('He guardado los apuntes en mi memoria local, ' + getHonorific() + '.');
+      addBotMessage(`He guardado los apuntes en mi memoria local, ${getHonorific()}.`);
     }
 
     // Sistema de Voces (Web Speech API)
@@ -614,6 +753,7 @@
       const enabled = document.getElementById('voiceEnabled').checked;
       if (!enabled || !('speechSynthesis' in window)) return;
 
+      wakeUpBot();
       speechSynthesis.cancel();
       const cleanText = text.replace(/[*_#👑🤖🛡️📓🔊]/g, '');
       const utterance = new SpeechSynthesisUtterance(cleanText);
@@ -625,16 +765,19 @@
       utterance.pitch = parseFloat(document.getElementById('voicePitch').value) || 1.1;
       utterance.rate = parseFloat(document.getElementById('voiceRate').value) || 1.0;
 
-      const face = document.getElementById('robotFace');
-      utterance.onstart = () => face.classList.add('talking');
-      utterance.onend = () => face.classList.remove('talking');
-      utterance.onerror = () => face.classList.remove('talking');
+      const avatar = document.getElementById('mikaAvatar');
+      utterance.onstart = () => avatar.classList.add('talking');
+      utterance.onend = () => {
+        avatar.classList.remove('talking');
+        resetSleepTimer();
+      };
+      utterance.onerror = () => avatar.classList.remove('talking');
 
       speechSynthesis.speak(utterance);
     }
 
     function testVoice() {
-      speakText(`Hola ${getHonorific()}, soy MikaBot versión 2.8, creado por ${CREATOR_NAME}.`);
+      speakText(`Hola ${getHonorific()}, soy MikaBot AI versión 2.8, creado por ${CREATOR_NAME}.`);
     }
 
     // Verificación Privada del Creador (para tu dispositivo)
@@ -647,32 +790,30 @@
         updateCreatorUI();
         closeModal('securityModal');
 
-        const welcomeCreator = `👑 ¡Acceso maestro confirmado! Bienvenido de vuelta, **${CREATOR_NAME}**. Reconozco que eres tú quien está al mando ahora mismo.`;
+        const welcomeCreator = `👑 ¡Identidad confirmada! Bienvenido de vuelta, **${CREATOR_NAME}**. Mis sistemas te reconocen como mi único creador y jefe al mando.`;
         addBotMessage(welcomeCreator, true);
       } else {
-        alert(`Llave incorrecta. Solo mi creador (${CREATOR_NAME}) tiene la contraseña maestra.`);
+        alert(`Llave incorrecta. Solo mi creador (${CREATOR_NAME}) tiene acceso a este panel.`);
       }
     }
 
     function updateCreatorUI() {
-      const badge = document.getElementById('creatorBadge');
-      const statusText = document.getElementById('statusText');
-
+      const pill = document.getElementById('creatorPill');
       if (isOwnerVerified) {
-        badge.classList.add('active');
-        badge.textContent = `👑 Creador al Mando: ${CREATOR_NAME}`;
-        statusText.innerHTML = `Modo Creador Activo • Sirviendo a <strong>${CREATOR_NAME}</strong>`;
+        pill.classList.add('verified-owner');
+        pill.innerHTML = `👑 Creador al Mando: <strong>${CREATOR_NAME}</strong>`;
       } else {
-        badge.classList.remove('active');
-        statusText.innerHTML = `En línea • Creado por <strong style="color: var(--primary);">${CREATOR_NAME}</strong>`;
+        pill.classList.remove('verified-owner');
+        pill.innerHTML = `Creado por <strong>${CREATOR_NAME}</strong>`;
       }
     }
 
     function getHonorific() {
       return isOwnerVerified ? `mi creador ${CREATOR_NAME}` : 'usuario';
     }
-    // Gestión de Historial de Conversaciones
+    // Gestión de Historial de Conversaciones y Buscador
     function createNewChat() {
+      wakeUpBot();
       const newChat = {
         id: 'chat_' + Date.now(),
         title: 'Nueva conversación',
@@ -686,13 +827,14 @@
       renderMessages();
 
       const greeting = isOwnerVerified
-        ? `👑 ¡Saludos, **${CREATOR_NAME}**! Soy MikaBot v2.8. Todos mis sistemas reconocen que tú eres mi único creador. ¿Qué ordenas hoy?`
-        : `🤖 ¡Hola! Soy **MikaBot v2.8**, una inteligencia artificial creada y programada por **${CREATOR_NAME}**. ¿En qué puedo ayudarte hoy?`;
+        ? `👑 ¡Saludos, **${CREATOR_NAME}**! Soy MikaBot AI v2.8. Todos mis sistemas reconocen que tú eres mi único creador. ¿Qué ordenas hoy?`
+        : `🤖 ¡Hola! Soy **MikaBot AI v2.8**, una inteligencia artificial creada y programada por **${CREATOR_NAME}**. ¿En qué puedo ayudarte hoy?`;
 
       addBotMessage(greeting, true);
     }
 
     function selectChat(id) {
+      wakeUpBot();
       activeChatId = id;
       localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
       renderHistory();
@@ -704,6 +846,7 @@
 
     function deleteChat(e, id) {
       e.stopPropagation();
+      wakeUpBot();
       chats = chats.filter(c => c.id !== id);
       if (chats.length === 0) {
         createNewChat();
@@ -722,11 +865,20 @@
       localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
     }
 
-    function renderHistory() {
+    function filterHistory() {
+      const query = document.getElementById('searchHistory').value.toLowerCase();
+      renderHistory(query);
+    }
+
+    function renderHistory(filterQuery = '') {
       const list = document.getElementById('historyList');
       list.innerHTML = '';
 
-      chats.forEach(chat => {
+      const filteredChats = chats.filter(c =>
+        c.title.toLowerCase().includes(filterQuery)
+      );
+
+      filteredChats.forEach(chat => {
         const item = document.createElement('div');
         item.className = 'history-item' + (chat.id === activeChatId ? ' active' : '');
         item.onclick = () => selectChat(chat.id);
@@ -755,7 +907,7 @@
 
       currentChat.messages.forEach(msg => {
         const div = document.createElement('div');
-        div.className = `message ${msg.sender}` + (msg.isCreatorSpecial ? ' creator-msg' : '');
+        div.className = `message ${msg.sender}` + (msg.isCreatorSpecial ? ' creator-highlight' : '');
         div.innerHTML = formatText(msg.text);
         chatBox.appendChild(div);
       });
@@ -788,6 +940,7 @@
 
     // Procesamiento de Mensajes y Cerebro Local
     function sendMessage() {
+      wakeUpBot();
       const input = document.getElementById('userInput');
       const text = input.value.trim();
       if (!text) return;
@@ -796,7 +949,7 @@
       if (!currentChat) return;
 
       if (currentChat.messages.length <= 1) {
-        currentChat.title = text.substring(0, 28) + (text.length > 28 ? '...' : '');
+        currentChat.title = text.substring(0, 26) + (text.length > 26 ? '...' : '');
         renderHistory();
       }
 
@@ -813,7 +966,7 @@
       setTimeout(() => {
         const reply = generateMikaResponse(text);
         addBotMessage(reply.text, reply.isCreatorSpecial);
-      }, 350);
+      }, 320);
     }
 
     function generateMikaResponse(rawInput) {
@@ -852,7 +1005,7 @@
           };
         } else {
           return {
-            text: `🛡️ Mi creador oficial es **${CREATOR_NAME}**. Si realmente eres tú desde un dispositivo nuevo, haz clic en **🛡️ Creador** arriba e ingresa tu llave maestra.`,
+            text: `🛡️ Mi creador oficial es **${CREATOR_NAME}**. Si realmente eres tú desde un dispositivo nuevo, entra en **👑 Reconocer Creador** en el menú lateral e ingresa tu llave maestra.`,
             isCreatorSpecial: false
           };
         }
@@ -862,8 +1015,8 @@
       if (msg.match(/\b(hola|buenas|hey|saludos|que tal|qué tal)\b/)) {
         return {
           text: isOwnerVerified
-            ? `👑 ¡Hola de nuevo, mi creador **${CREATOR_NAME}**! ¿En qué trabajamos hoy?`
-            : `¡Hola! Soy MikaBot v2.8, creado por **${CREATOR_NAME}**. ¿En qué puedo ayudarte?`,
+            ? `👑 ¡Hola de nuevo, mi creador **${CREATOR_NAME}**! Estoy despierto y listo para tus órdenes.`
+            : `¡Hola! Soy MikaBot AI v2.8, creado por **${CREATOR_NAME}**. ¿En qué puedo ayudarte?`,
           isCreatorSpecial: isOwnerVerified
         };
       }
@@ -872,7 +1025,7 @@
       if (msg.includes('estado') || msg.includes('diagnostico') || msg.includes('diagnóstico') || msg.includes('version')) {
         const notesLen = (localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '').length;
         return {
-          text: `📊 **Estado de MikaBot v2.8:**\n• Creador Oficial: **${CREATOR_NAME}**\n• Sesión del Creador: ${isOwnerVerified ? '👑 Verificada' : '👤 Usuario invitado'}\n• Conversaciones guardadas: ${chats.length}\n• Caracteres en cuaderno: ${notesLen}`,
+          text: `📊 **Estado de MikaBot AI v2.8:**\n• Creador Oficial: **${CREATOR_NAME}**\n• Sesión del Creador: ${isOwnerVerified ? '👑 Verificada' : '👤 Usuario invitado'}\n• Conversaciones guardadas: ${chats.length}\n• Caracteres en cuaderno: ${notesLen}`,
           isCreatorSpecial: isOwnerVerified
         };
       }
@@ -892,7 +1045,7 @@
         return {
           text: notes.trim()
             ? `📓 Esto es lo que hay guardado en el cuaderno:\n\n"${notes}"`
-            : `📓 El cuaderno está vacío por ahora. Puedes escribir notas en el botón **📓 Cuaderno** arriba.`,
+            : `📓 El cuaderno está vacío por ahora. Puedes escribir notas en **📓 Cuaderno de Notas** en el menú izquierdo.`,
           isCreatorSpecial: false
         };
       }
