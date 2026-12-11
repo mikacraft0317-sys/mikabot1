@@ -5,1091 +5,320 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MikaBot AI v2.8</title>
   <style>
-    :root {
-      --bg-sidebar: #0d1626;
-      --bg-blue-top: #1089e8;
-      --bg-blue-bottom: #063970;
-      --cyan-neon: #22d3ee;
-      --visor-dark: #071324;
-      --msg-bot-bg: rgba(7, 25, 52, 0.78);
-      --msg-user-bg: #0284c7;
-      --creator-gold: #fbbf24;
-      --text-white: #ffffff;
-      --text-soft: #bae6fd;
-      --border-sidebar: #1e293b;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      background: linear-gradient(180deg, var(--bg-blue-top) 0%, var(--bg-blue-bottom) 100%);
-      color: var(--text-white);
-      display: flex;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    .sidebar {
-      width: 240px;
-      background-color: var(--bg-sidebar);
-      border-right: 1px solid var(--border-sidebar);
-      display: flex;
-      flex-direction: column;
-      padding: 16px 12px;
-      gap: 10px;
-      z-index: 30;
-      transition: transform 0.3s ease;
-    }
-
-    .sidebar-brand {
-      font-weight: bold;
-      font-size: 0.95rem;
-      color: var(--text-white);
-      padding: 4px 6px 10px;
-      border-bottom: 1px solid var(--border-sidebar);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .btn-side-primary {
-      width: 100%;
-      padding: 10px 12px;
-      background: linear-gradient(90deg, #0ea5e9, #22d3ee);
-      color: #041224;
-      border: none;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .side-search {
-      width: 100%;
-      background-color: #131f33;
-      border: 1px solid #24344d;
-      color: #fff;
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      outline: none;
-    }
-
-    .history-list {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 4px;
-    }
-
-    .history-item {
-      padding: 8px 10px;
-      background-color: #131f33;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .history-item.active, .history-item:hover {
-      border-color: var(--cyan-neon);
-      color: #fff;
-      background-color: #182842;
-    }
-
-    .history-title {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 165px;
-    }
-
-    .btn-del-chat {
-      background: none;
-      border: none;
-      color: #94a3b8;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-
-    .sidebar-tools {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-sidebar);
-    }
-
-    .btn-side-tool {
-      width: 100%;
-      padding: 9px 12px;
-      background-color: #16243b;
-      color: #e2e8f0;
-      border: 1px solid #263959;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .btn-side-tool:hover {
-      border-color: var(--cyan-neon);
-    }
-
-    .main-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      position: relative;
-    }
-
-    .bot-header {
-      padding: 18px 20px 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .mobile-menu-btn {
-      display: none;
-      position: absolute;
-      left: 16px;
-      top: 16px;
-      background: rgba(7, 19, 36, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #fff;
-      padding: 6px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .mika-avatar-frame {
-      width: 82px;
-      height: 64px;
-      background: linear-gradient(145deg, #22d3ee, #0284c7);
-      border-radius: 16px;
-      padding: 5px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 15px rgba(34, 211, 238, 0.45);
-      position: relative;
-    }
-
-    .mika-visor {
-      width: 100%;
-      height: 100%;
-      background-color: var(--visor-dark);
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .mika-eyes {
-      display: flex;
-      gap: 16px;
-      margin-bottom: 5px;
-    }
-
-    .mika-eye {
-      width: 12px;
-      height: 12px;
-      background-color: #22d3ee;
-      border-radius: 50%;
-      box-shadow: 0 0 8px #22d3ee;
-      animation: mikaBlink 4.2s infinite;
-    }
-
-    .mika-mouth {
-      width: 18px;
-      height: 7px;
-      border-bottom: 2.5px solid #22d3ee;
-      border-radius: 0 0 12px 12px;
-    }
-
-    .mika-avatar-frame.talking .mika-mouth {
-      height: 9px;
-      background-color: #22d3ee;
-      border-radius: 50%;
-      animation: mikaTalk 0.22s infinite alternate;
-    }
-
-    .mika-avatar-frame.sleeping .mika-eye {
-      animation: none;
-      height: 3px;
-      width: 13px;
-      border-radius: 2px;
-      background-color: #38bdf8;
-      box-shadow: none;
-      transform: translateY(2px);
-    }
-
-    .mika-avatar-frame.sleeping .mika-mouth {
-      width: 8px;
-      height: 8px;
-      border: 2px solid #38bdf8;
-      border-radius: 50%;
-    }
-
-    .sleep-zzz {
-      position: absolute;
-      top: -6px;
-      right: -12px;
-      font-size: 0.9rem;
-      font-weight: bold;
-      color: #bae6fd;
-      opacity: 0;
-    }
-
-    .mika-avatar-frame.sleeping .sleep-zzz {
-      animation: floatZzz 2.2s infinite ease-in-out;
-    }
-
-    @keyframes mikaBlink {
-      0%, 94%, 100% { transform: scaleY(1); }
-      97% { transform: scaleY(0.08); }
-    }
-
-    @keyframes mikaTalk {
-      from { transform: scaleY(0.4); }
-      to { transform: scaleY(1.2); }
-    }
-
-    @keyframes floatZzz {
-      0% { opacity: 0; transform: translate(0, 4px) scale(0.8); }
-      50% { opacity: 1; transform: translate(4px, -6px) scale(1.1); }
-      100% { opacity: 0; transform: translate(8px, -14px) scale(0.9); }
-    }
-
-    .bot-title {
-      margin-top: 8px;
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .bot-status {
-      font-size: 0.78rem;
-      color: var(--text-soft);
-      margin-top: 2px;
-    }
-
-    .creator-pill {
-      margin-top: 5px;
-      font-size: 0.72rem;
-      background: rgba(7, 19, 36, 0.65);
-      border: 1px solid rgba(34, 211, 238, 0.4);
-      padding: 2px 10px;
-      border-radius: 999px;
-      color: #e0f2fe;
-    }
-
-    .creator-pill.verified-owner {
-      border-color: var(--creator-gold);
-      color: var(--creator-gold);
-      font-weight: bold;
-    }
-    .chat-box {
-      flex: 1;
-      padding: 16px 24px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .message {
-      max-width: 75%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      line-height: 1.5;
-      font-size: 0.92rem;
-      word-wrap: break-word;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
-    }
-
-    .message.bot {
-      align-self: flex-start;
-      background-color: var(--msg-bot-bg);
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      color: #f8fafc;
-      border-bottom-left-radius: 4px;
-    }
-
-    .message.user {
-      align-self: flex-end;
-      background-color: var(--msg-user-bg);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #ffffff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .message.creator-highlight {
-      border: 1px solid var(--creator-gold);
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
-    }
-
-    .chat-image {
-      max-width: 100%;
-      max-height: 240px;
-      border-radius: 10px;
-      margin-top: 6px;
-      display: block;
-      border: 1px solid rgba(34, 211, 238, 0.35);
-    }
-
-    .input-area {
-      padding: 14px 24px 18px;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      background: linear-gradient(180deg, transparent, rgba(5, 22, 48, 0.7));
-    }
-
-    .btn-attach {
-      background-color: rgba(7, 19, 36, 0.85);
-      border: 1px solid rgba(34, 211, 238, 0.4);
-      color: var(--cyan-neon);
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      font-size: 1.4rem;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .btn-attach:hover {
-      background-color: rgba(34, 211, 238, 0.15);
-      border-color: var(--cyan-neon);
-    }
-
-    .input-area input[type="text"] {
-      flex: 1;
-      background-color: rgba(7, 19, 36, 0.85);
-      border: 1px solid rgba(34, 211, 238, 0.4);
-      color: #ffffff;
-      padding: 13px 16px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .input-area input[type="text"]:focus {
-      border-color: var(--cyan-neon);
-    }
-
-    .btn-send {
-      background: linear-gradient(135deg, #22d3ee, #0284c7);
-      color: #041224;
-      border: none;
-      padding: 13px 22px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 10, 22, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 60;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background-color: var(--bg-sidebar);
-      border: 1px solid #24344d;
-      border-radius: 14px;
-      width: 90%;
-      max-width: 440px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #1e293b;
-      padding-bottom: 10px;
-    }
-
-    .modal-body {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .modal-body textarea, .modal-body select, .modal-body input {
-      width: 100%;
-      background-color: #131f33;
-      border: 1px solid #263959;
-      color: #ffffff;
-      padding: 10px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-    }
-
-    .modal-body textarea {
-      height: 150px;
-      resize: vertical;
-    }
-
-    .btn-close {
-      background: none;
-      border: none;
-      color: #94a3b8;
-      font-size: 1.2rem;
-      cursor: pointer;
-    }
-
-    .btn-save {
-      background: linear-gradient(90deg, #0ea5e9, #22d3ee);
-      color: #041224;
-      border: none;
-      padding: 10px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    @media (max-width: 768px) {
-      .sidebar {
-        position: fixed;
-        height: 100%;
-        transform: translateX(-100%);
-      }
-      .sidebar.open {
-        transform: translateX(0);
-      }
-      .mobile-menu-btn {
-        display: block;
-      }
-      .message {
-        max-width: 86%;
-      }
-    }
+    :root { --bg-sidebar: #0d1626; --bg-blue-top: #1089e8; --bg-blue-bottom: #063970; --cyan-neon: #22d3ee; --visor-dark: #071324; --msg-bot-bg: rgba(7,25,52,0.78); --msg-user-bg: #0284c7; --creator-gold: #fbbf24; --text-white: #fff; --text-soft: #bae6fd; --border-sidebar: #1e293b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: linear-gradient(180deg, var(--bg-blue-top) 0%, var(--bg-blue-bottom) 100%); color: var(--text-white); display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 240px; background: var(--bg-sidebar); border-right: 1px solid var(--border-sidebar); display: flex; flex-direction: column; padding: 16px 12px; gap: 10px; z-index: 30; transition: transform 0.3s; }
+    .sidebar-brand { font-weight: bold; font-size: 0.95rem; padding: 4px 6px 10px; border-bottom: 1px solid var(--border-sidebar); display: flex; justify-content: space-between; align-items: center; }
+    .btn-side-primary { width: 100%; padding: 10px 12px; background: linear-gradient(90deg, #0ea5e9, #22d3ee); color: #041224; border: none; border-radius: 6px; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: left; }
+    .side-search { width: 100%; background: #131f33; border: 1px solid #24344d; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; outline: none; }
+    .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .history-item { padding: 8px 10px; background: #131f33; border: 1px solid transparent; border-radius: 6px; cursor: pointer; font-size: 0.82rem; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; }
+    .history-item.active, .history-item:hover { border-color: var(--cyan-neon); color: #fff; background: #182842; }
+    .history-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 165px; }
+    .btn-del-chat { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.85rem; }
+    .sidebar-tools { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-sidebar); }
+    .btn-side-tool { width: 100%; padding: 9px 12px; background: #16243b; color: #e2e8f0; border: 1px solid #263959; border-radius: 6px; font-size: 0.82rem; cursor: pointer; text-align: left; }
+    .btn-side-tool:hover { border-color: var(--cyan-neon); }
+    .main-area { flex: 1; display: flex; flex-direction: column; height: 100vh; position: relative; }
+    .bot-header { padding: 18px 20px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+    .mobile-menu-btn { display: none; position: absolute; left: 16px; top: 16px; background: rgba(7,19,36,0.5); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+    .mika-avatar-frame { width: 82px; height: 64px; background: linear-gradient(145deg, #22d3ee, #0284c7); border-radius: 16px; padding: 5px; box-shadow: 0 6px 20px rgba(0,0,0,0.35), 0 0 15px rgba(34,211,238,0.45); position: relative; }
+    .mika-visor { width: 100%; height: 100%; background: var(--visor-dark); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+    .mika-eyes { display: flex; gap: 16px; margin-bottom: 5px; }
+    .mika-eye { width: 12px; height: 12px; background: #22d3ee; border-radius: 50%; box-shadow: 0 0 8px #22d3ee; animation: mikaBlink 4.2s infinite; }
+    .mika-mouth { width: 18px; height: 7px; border-bottom: 2.5px solid #22d3ee; border-radius: 0 0 12px 12px; }
+    .mika-avatar-frame.talking .mika-mouth { height: 9px; background: #22d3ee; border-radius: 50%; animation: mikaTalk 0.22s infinite alternate; }
+    .mika-avatar-frame.sleeping .mika-eye { animation: none; height: 3px; width: 13px; border-radius: 2px; background: #38bdf8; box-shadow: none; transform: translateY(2px); }
+    .mika-avatar-frame.sleeping .mika-mouth { width: 8px; height: 8px; border: 2px solid #38bdf8; border-radius: 50%; }
+    .sleep-zzz { position: absolute; top: -6px; right: -12px; font-size: 0.9rem; font-weight: bold; color: #bae6fd; opacity: 0; }
+    .mika-avatar-frame.sleeping .sleep-zzz { animation: floatZzz 2.2s infinite ease-in-out; }
+    @keyframes mikaBlink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+    @keyframes mikaTalk { from { transform: scaleY(0.4); } to { transform: scaleY(1.2); } }
+    @keyframes floatZzz { 0% { opacity: 0; transform: translate(0,4px) scale(0.8); } 50% { opacity: 1; transform: translate(4px,-6px) scale(1.1); } 100% { opacity: 0; transform: translate(8px,-14px) scale(0.9); } }
+    .bot-title { margin-top: 8px; font-size: 1.05rem; font-weight: 700; }
+    .bot-status { font-size: 0.78rem; color: var(--text-soft); margin-top: 2px; }
+    .creator-pill { margin-top: 5px; font-size: 0.72rem; background: rgba(7,19,36,0.65); border: 1px solid rgba(34,211,238,0.4); padding: 2px 10px; border-radius: 999px; color: #e0f2fe; }
+    .creator-pill.verified-owner { border-color: var(--creator-gold); color: var(--creator-gold); font-weight: bold; }
+    .chat-box { flex: 1; padding: 16px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .message { max-width: 75%; padding: 12px 16px; border-radius: 14px; line-height: 1.5; font-size: 0.92rem; word-wrap: break-word; }
+    .message.bot { align-self: flex-start; background: var(--msg-bot-bg); border: 1px solid rgba(34,211,238,0.25); color: #f8fafc; border-bottom-left-radius: 4px; }
+    .message.user { align-self: flex-end; background: var(--msg-user-bg); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-bottom-right-radius: 4px; }
+    .message.creator-highlight { border: 1px solid var(--creator-gold); box-shadow: 0 0 12px rgba(251,191,36,0.25); }
+    .chat-image { max-width: 100%; max-height: 240px; border-radius: 10px; margin-top: 6px; display: block; border: 1px solid rgba(34,211,238,0.35); }
+    .input-area { padding: 14px 24px 18px; display: flex; gap: 10px; align-items: center; background: linear-gradient(180deg, transparent, rgba(5,22,48,0.7)); }
+    .btn-attach { background: rgba(7,19,36,0.85); border: 1px solid rgba(34,211,238,0.4); color: var(--cyan-neon); width: 44px; height: 44px; border-radius: 10px; font-size: 1.4rem; font-weight: bold; cursor: pointer; flex-shrink: 0; }
+    .input-area input[type="text"] { flex: 1; background: rgba(7,19,36,0.85); border: 1px solid rgba(34,211,238,0.4); color: #fff; padding: 13px 16px; border-radius: 10px; font-size: 0.92rem; outline: none; }
+    .btn-send { background: linear-gradient(135deg, #22d3ee, #0284c7); color: #041224; border: none; padding: 13px 22px; border-radius: 10px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(3,10,22,0.78); display: none; align-items: center; justify-content: center; z-index: 60; }
+    .modal-overlay.open { display: flex; }
+    .modal-card { background: var(--bg-sidebar); border: 1px solid #24344d; border-radius: 14px; width: 90%; max-width: 420px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
+    .modal-body { display: flex; flex-direction: column; gap: 10px; }
+    .modal-body textarea, .modal-body select, .modal-body input { width: 100%; background: #131f33; border: 1px solid #263959; color: #fff; padding: 10px; border-radius: 8px; }
+    .modal-body textarea { height: 140px; }
+    .btn-close { background: none; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer; }
+    .btn-save { background: linear-gradient(90deg, #0ea5e9, #22d3ee); color: #041224; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    @media (max-width: 768px) { .sidebar { position: fixed; height: 100%; transform: translateX(-100%); } .sidebar.open { transform: translateX(0); } .mobile-menu-btn { display: block; } .message { max-width: 86%; } }
   </style>
 </head>
 <body>
-
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-      <span>MikaBot AI v2.8</span>
-      <button class="btn-close" onclick="toggleSidebar()" style="font-size: 1rem;">✕</button>
-    </div>
+    <div class="sidebar-brand"><span>MikaBot AI v2.8</span><button class="btn-close" onclick="toggleSidebar()">✕</button></div>
     <button class="btn-side-primary" onclick="createNewChat()">+ Nuevo Chat</button>
     <input type="text" class="side-search" id="searchHistory" placeholder="Buscar chat..." oninput="filterHistory()" />
     <div class="history-list" id="historyList"></div>
-
     <div class="sidebar-tools">
-      <button class="btn-side-tool" onclick="openModal('notebookModal')">📓 Cuaderno de Notas</button>
-      <button class="btn-side-tool" onclick="openModal('voiceModal')">🔊 Ajustes de Voz</button>
-      <button class="btn-side-tool" onclick="openModal('securityModal')">👑 Reconocer Creador</button>
+      <button class="btn-side-tool" onclick="openModal('notebookModal')">📓 Cuaderno</button>
+      <button class="btn-side-tool" onclick="openModal('voiceModal')">🔊 Voz</button>
+      <button class="btn-side-tool" onclick="openModal('securityModal')">👑 Creador</button>
     </div>
   </aside>
 
   <main class="main-area">
     <header class="bot-header">
       <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
-
       <div class="mika-avatar-frame" id="mikaAvatar">
         <div class="sleep-zzz">Zzz</div>
-        <div class="mika-visor">
-          <div class="mika-eyes">
-            <div class="mika-eye"></div>
-            <div class="mika-eye"></div>
-          </div>
-          <div class="mika-mouth"></div>
-        </div>
+        <div class="mika-visor"><div class="mika-eyes"><div class="mika-eye"></div><div class="mika-eye"></div></div><div class="mika-mouth"></div></div>
       </div>
-
       <div class="bot-title">MikaBot AI</div>
       <div class="bot-status" id="botStatusText">En línea • Despierto</div>
       <div class="creator-pill" id="creatorPill">Creado por <strong id="pillCreatorName">MikaCraft</strong></div>
     </header>
-
     <section class="chat-box" id="chatBox"></section>
-
     <footer class="input-area">
       <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)" />
-      <button class="btn-attach" onclick="document.getElementById('imageInput').click()" title="Subir foto">+</button>
+      <button class="btn-attach" onclick="document.getElementById('imageInput').click()">+</button>
       <input type="text" id="userInput" placeholder="Escribe un mensaje o sube una foto..." autocomplete="off" />
       <button class="btn-send" onclick="sendMessage()">Enviar</button>
     </footer>
   </main>
 
-  <div class="modal-overlay" id="notebookModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>📓 Cuaderno de Notas</h3>
-        <button class="btn-close" onclick="closeModal('notebookModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <small style="color: #94a3b8;">Tus apuntes se guardan en la memoria local de este navegador.</small>
-        <textarea id="notebookText" placeholder="Escribe tus notas aquí..."></textarea>
-        <button class="btn-save" onclick="saveNotebook()">Guardar en Memoria</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="voiceModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>🔊 Configuración de Voz</h3>
-        <button class="btn-close" onclick="closeModal('voiceModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <label style="font-size: 0.85rem;"><input type="checkbox" id="voiceEnabled" checked /> Activar voz de MikaBot</label>
-        <label style="font-size: 0.85rem;">Seleccionar Voz:</label>
-        <select id="voiceSelect"></select>
-        <label style="font-size: 0.85rem;">Tono: <span id="pitchVal">1.1</span></label>
-        <input type="range" id="voicePitch" min="0.5" max="1.8" step="0.1" value="1.1" />
-        <label style="font-size: 0.85rem;">Velocidad: <span id="rateVal">1.0</span></label>
-        <input type="range" id="voiceRate" min="0.6" max="1.6" step="0.1" value="1.0" />
-        <button class="btn-save" onclick="testVoice()">Probar Voz</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="securityModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>👑 Verificación del Creador</h3>
-        <button class="btn-close" onclick="closeModal('securityModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size: 0.84rem; color: #cbd5e1;">
-          Todos los usuarios ya saben quién es mi creador. Si eres tú usando este dispositivo, escribe la llave maestra (<strong>mika2026</strong>) para activar tu sesión de jefe.
-        </p>
-        <input type="password" id="creatorKeyInput" placeholder="Llave maestra del creador" />
-        <button class="btn-save" onclick="verifyCreator()">Confirmar Identidad</button>
-      </div>
-    </div>
-  </div>
+  <div class="modal-overlay" id="notebookModal"><div class="modal-card"><div class="modal-header"><h3>📓 Cuaderno</h3><button class="btn-close" onclick="closeModal('notebookModal')">✕</button></div><div class="modal-body"><textarea id="notebookText" placeholder="Tus notas..."></textarea><button class="btn-save" onclick="saveNotebook()">Guardar</button></div></div></div>
+  <div class="modal-overlay" id="voiceModal"><div class="modal-card"><div class="modal-header"><h3>🔊 Voz</h3><button class="btn-close" onclick="closeModal('voiceModal')">✕</button></div><div class="modal-body"><label><input type="checkbox" id="voiceEnabled" checked /> Activar voz</label><select id="voiceSelect"></select><label>Tono: <span id="pitchVal">1.1</span></label><input type="range" id="voicePitch" min="0.5" max="1.8" step="0.1" value="1.1" /><label>Velocidad: <span id="rateVal">1.0</span></label><input type="range" id="voiceRate" min="0.6" max="1.6" step="0.1" value="1.0" /><button class="btn-save" onclick="testVoice()">Probar</button></div></div></div>
+  <div class="modal-overlay" id="securityModal"><div class="modal-card"><div class="modal-header"><h3>👑 Acceso Creador</h3><button class="btn-close" onclick="closeModal('securityModal')">✕</button></div><div class="modal-body"><input type="password" id="creatorKeyInput" placeholder="Clave maestra (mika2026)" /><button class="btn-save" onclick="verifyCreator()">Confirmar</button></div></div></div>
   <script>
     const CREATOR_NAME = 'MikaCraft';
     const MASTER_KEY = 'mika2026';
+    const KEYS = { CHATS: 'mika_chats_28', ACTIVE: 'mika_act_28', NOTE: 'mika_note_28', OWNER: 'mika_own_28' };
 
-    const STORAGE_KEYS = {
-      CHATS: 'mikabot_ai_v28_chats',
-      ACTIVE_ID: 'mikabot_ai_v28_active_chat',
-      NOTEBOOK: 'mikabot_ai_v28_notebook',
-      IS_OWNER_SESSION: 'mikabot_ai_v28_owner_verified'
-    };
-
-    let chats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHATS)) || [];
-    let activeChatId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) || null;
-    let isOwnerVerified = localStorage.getItem(STORAGE_KEYS.IS_OWNER_SESSION) === 'true';
-
-    let availableVoices = [];
-    let sleepTimer = null;
-    let isSleeping = false;
+    let chats = JSON.parse(localStorage.getItem(KEYS.CHATS)) || [];
+    let activeId = localStorage.getItem(KEYS.ACTIVE) || null;
+    let isOwner = localStorage.getItem(KEYS.OWNER) === 'true';
+    let voices = [], sleepTimer = null, isSleeping = false;
 
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('pillCreatorName').textContent = CREATOR_NAME;
-      loadNotebook();
-      initVoices();
-      updateCreatorUI();
-      resetSleepTimer();
+      document.getElementById('notebookText').value = localStorage.getItem(KEYS.NOTE) || '';
+      initVoices(); updateCreatorUI(); resetSleepTimer();
 
-      if (chats.length === 0) {
-        createNewChat();
-      } else {
-        if (!activeChatId || !chats.some(c => c.id === activeChatId)) {
-          activeChatId = chats[0].id;
-        }
-        renderHistory();
-        renderMessages();
+      if (!chats.length) createNewChat();
+      else {
+        if (!activeId || !chats.some(c => c.id === activeId)) activeId = chats[0].id;
+        renderHistory(); renderMessages();
       }
 
-      const userInput = document.getElementById('userInput');
-      userInput.addEventListener('keypress', (e) => {
-        wakeUpBot();
-        if (e.key === 'Enter') sendMessage();
-      });
-
-      userInput.addEventListener('input', () => {
-        wakeUpBot();
-      });
-
-      document.getElementById('voicePitch').addEventListener('input', (e) => {
-        document.getElementById('pitchVal').textContent = e.target.value;
-      });
-
-      document.getElementById('voiceRate').addEventListener('input', (e) => {
-        document.getElementById('rateVal').textContent = e.target.value;
-      });
+      const inp = document.getElementById('userInput');
+      inp.addEventListener('keypress', e => { wakeUpBot(); if (e.key === 'Enter') sendMessage(); });
+      inp.addEventListener('input', wakeUpBot);
+      document.getElementById('voicePitch').oninput = e => document.getElementById('pitchVal').textContent = e.target.value;
+      document.getElementById('voiceRate').oninput = e => document.getElementById('rateVal').textContent = e.target.value;
     });
 
-    function resetSleepTimer() {
-      clearTimeout(sleepTimer);
-      sleepTimer = setTimeout(() => {
-        goToSleep();
-      }, 60000);
-    }
-
+    function resetSleepTimer() { clearTimeout(sleepTimer); sleepTimer = setTimeout(goToSleep, 60000); }
     function goToSleep() {
-      if (isSleeping) return;
-      isSleeping = true;
-      const avatar = document.getElementById('mikaAvatar');
-      const status = document.getElementById('botStatusText');
-      avatar.classList.remove('talking');
-      avatar.classList.add('sleeping');
-      status.textContent = 'Durmiendo... (Zzz)';
+      if (isSleeping) return; isSleeping = true;
+      document.getElementById('mikaAvatar').classList.remove('talking');
+      document.getElementById('mikaAvatar').classList.add('sleeping');
+      document.getElementById('botStatusText').textContent = 'Durmiendo... (Zzz)';
     }
-
     function wakeUpBot() {
-      resetSleepTimer();
-      if (!isSleeping) return;
-      isSleeping = false;
-      const avatar = document.getElementById('mikaAvatar');
-      const status = document.getElementById('botStatusText');
-      avatar.classList.remove('sleeping');
-      status.textContent = 'En línea • Despierto';
+      resetSleepTimer(); if (!isSleeping) return; isSleeping = false;
+      document.getElementById('mikaAvatar').classList.remove('sleeping');
+      document.getElementById('botStatusText').textContent = 'En línea • Despierto';
     }
 
-    function toggleSidebar() {
-      wakeUpBot();
-      document.getElementById('sidebar').classList.toggle('open');
-    }
-
-    function openModal(id) {
-      wakeUpBot();
-      document.getElementById(id).classList.add('open');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    function loadNotebook() {
-      const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '';
-      document.getElementById('notebookText').value = savedNotes;
-    }
+    function toggleSidebar() { wakeUpBot(); document.getElementById('sidebar').classList.toggle('open'); }
+    function openModal(id) { wakeUpBot(); document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function saveNotebook() {
-      const text = document.getElementById('notebookText').value;
-      localStorage.setItem(STORAGE_KEYS.NOTEBOOK, text);
+      localStorage.setItem(KEYS.NOTE, document.getElementById('notebookText').value);
       closeModal('notebookModal');
-      addBotMessage(`He guardado los apuntes en mi memoria local, ${getHonorific()}.`);
+      addBotMessage(`Notas guardadas en memoria, ${isOwner ? 'mi creador ' + CREATOR_NAME : 'usuario'}.`);
     }
 
     function initVoices() {
-      const populate = () => {
-        availableVoices = speechSynthesis.getVoices();
-        const select = document.getElementById('voiceSelect');
-        select.innerHTML = '';
-
-        const spanishVoices = availableVoices.filter(v => v.lang.toLowerCase().includes('es'));
-        const listToUse = spanishVoices.length > 0 ? spanishVoices : availableVoices;
-
-        listToUse.forEach((voice) => {
-          const option = document.createElement('option');
-          option.value = voice.name;
-          option.textContent = `${voice.name} (${voice.lang})`;
-          select.appendChild(option);
+      const load = () => {
+        voices = speechSynthesis.getVoices();
+        const sel = document.getElementById('voiceSelect'); sel.innerHTML = '';
+        const es = voices.filter(v => v.lang.toLowerCase().includes('es'));
+        (es.length ? es : voices).forEach(v => {
+          const opt = document.createElement('option'); opt.value = v.name; opt.textContent = `${v.name} (${v.lang})`; sel.appendChild(opt);
         });
       };
-
-      populate();
-      if (speechSynthesis.onvoiceschanged !== undefined) {
-        speechSynthesis.onvoiceschanged = populate;
-      }
+      load(); speechSynthesis.onvoiceschanged = load;
     }
 
     function speakText(text) {
-      const enabled = document.getElementById('voiceEnabled').checked;
-      if (!enabled || !('speechSynthesis' in window)) return;
-
-      wakeUpBot();
-      speechSynthesis.cancel();
-      const cleanText = text.replace(/[*_#👑🤖🛡️📓🔊📷]/g, '');
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-
-      const selectedName = document.getElementById('voiceSelect').value;
-      const chosenVoice = availableVoices.find(v => v.name === selectedName);
-      if (chosenVoice) utterance.voice = chosenVoice;
-
-      utterance.pitch = parseFloat(document.getElementById('voicePitch').value) || 1.1;
-      utterance.rate = parseFloat(document.getElementById('voiceRate').value) || 1.0;
-
-      const avatar = document.getElementById('mikaAvatar');
-      utterance.onstart = () => avatar.classList.add('talking');
-      utterance.onend = () => {
-        avatar.classList.remove('talking');
-        resetSleepTimer();
-      };
-      utterance.onerror = () => avatar.classList.remove('talking');
-
-      speechSynthesis.speak(utterance);
+      if (!document.getElementById('voiceEnabled').checked || !('speechSynthesis' in window)) return;
+      wakeUpBot(); speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.replace(/[*_#👑🤖🛡️📓🔊📷❌]/g, ''));
+      const v = voices.find(x => x.name === document.getElementById('voiceSelect').value);
+      if (v) u.voice = v;
+      u.pitch = parseFloat(document.getElementById('voicePitch').value) || 1.1;
+      u.rate = parseFloat(document.getElementById('voiceRate').value) || 1.0;
+      const av = document.getElementById('mikaAvatar');
+      u.onstart = () => av.classList.add('talking');
+      u.onend = u.onerror = () => { av.classList.remove('talking'); resetSleepTimer(); };
+      speechSynthesis.speak(u);
     }
 
-    function testVoice() {
-      speakText(`Hola ${getHonorific()}, soy MikaBot AI versión 2.8, creado por ${CREATOR_NAME}.`);
-    }
+    function testVoice() { speakText(`Hola, soy MikaBot AI versión 2.8, creado por ${CREATOR_NAME}.`); }
 
     function verifyCreator() {
-      const keyInput = document.getElementById('creatorKeyInput').value.trim();
-
-      if (keyInput === MASTER_KEY) {
-        isOwnerVerified = true;
-        localStorage.setItem(STORAGE_KEYS.IS_OWNER_SESSION, 'true');
-        updateCreatorUI();
-        closeModal('securityModal');
-
-        const welcomeCreator = `👑 ¡Identidad confirmada! Bienvenido de vuelta, **${CREATOR_NAME}**. Mis sistemas te reconocen como mi único creador y jefe al mando.`;
-        addBotMessage(welcomeCreator, true);
-      } else {
-        alert(`Llave incorrecta. Solo mi creador (${CREATOR_NAME}) tiene acceso a este panel.`);
-      }
+      if (document.getElementById('creatorKeyInput').value.trim() === MASTER_KEY) {
+        isOwner = true; localStorage.setItem(KEYS.OWNER, 'true');
+        updateCreatorUI(); closeModal('securityModal');
+        addBotMessage(`👑 ¡Bienvenido, **${CREATOR_NAME}**! Reconozco tu autoridad como mi único creador.`, true);
+      } else alert(`Clave incorrecta. Solo ${CREATOR_NAME} tiene acceso.`);
     }
 
     function updateCreatorUI() {
-      const pill = document.getElementById('creatorPill');
-      if (isOwnerVerified) {
-        pill.classList.add('verified-owner');
-        pill.innerHTML = `👑 Creador al Mando: <strong>${CREATOR_NAME}</strong>`;
-      } else {
-        pill.classList.remove('verified-owner');
-        pill.innerHTML = `Creado por <strong>${CREATOR_NAME}</strong>`;
-      }
-    }
-
-    function getHonorific() {
-      return isOwnerVerified ? `mi creador ${CREATOR_NAME}` : 'usuario';
+      const p = document.getElementById('creatorPill');
+      if (isOwner) { p.classList.add('verified-owner'); p.innerHTML = `👑 Creador al Mando: <strong>${CREATOR_NAME}</strong>`; }
+      else { p.classList.remove('verified-owner'); p.innerHTML = `Creado por <strong>${CREATOR_NAME}</strong>`; }
     }
     function createNewChat() {
       wakeUpBot();
-      const newChat = {
-        id: 'chat_' + Date.now(),
-        title: 'Nueva conversación',
-        messages: []
-      };
-
-      chats.unshift(newChat);
-      activeChatId = newChat.id;
-      saveChats();
-      renderHistory();
-      renderMessages();
-
-      const greeting = isOwnerVerified
-        ? `👑 ¡Saludos, **${CREATOR_NAME}**! Soy MikaBot AI v2.8. Todos mis sistemas reconocen que tú eres mi único creador. ¿Qué ordenas hoy?`
-        : `🤖 ¡Hola! Soy **MikaBot AI v2.8**, una inteligencia artificial creada y programada por **${CREATOR_NAME}**. ¿En qué puedo ayudarte hoy?`;
-
-      addBotMessage(greeting, true);
+      const c = { id: 'c_' + Date.now(), title: 'Nuevo chat', messages: [] };
+      chats.unshift(c); activeId = c.id; saveChats(); renderHistory(); renderMessages();
+      const greet = isOwner
+        ? `👑 ¡Saludos, **${CREATOR_NAME}**! Todos mis sistemas reconocen que tú eres mi único creador. ¿Qué ordenas hoy?`
+        : `🤖 ¡Hola! Soy **MikaBot AI v2.8**, una inteligencia artificial creada por **${CREATOR_NAME}**. ¿En qué puedo ayudarte?`;
+      addBotMessage(greet, true);
     }
 
     function selectChat(id) {
-      wakeUpBot();
-      activeChatId = id;
-      localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
-      renderHistory();
-      renderMessages();
-      if (window.innerWidth <= 768) {
-        document.getElementById('sidebar').classList.remove('open');
-      }
+      wakeUpBot(); activeId = id; localStorage.setItem(KEYS.ACTIVE, activeId);
+      renderHistory(); renderMessages();
+      if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
     }
 
     function deleteChat(e, id) {
-      e.stopPropagation();
-      wakeUpBot();
+      e.stopPropagation(); wakeUpBot();
       chats = chats.filter(c => c.id !== id);
-      if (chats.length === 0) {
-        createNewChat();
-      } else {
-        if (activeChatId === id) {
-          activeChatId = chats[0].id;
-        }
-        saveChats();
-        renderHistory();
-        renderMessages();
-      }
+      if (!chats.length) createNewChat();
+      else { if (activeId === id) activeId = chats[0].id; saveChats(); renderHistory(); renderMessages(); }
     }
 
     function saveChats() {
-      localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(chats));
-      localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
+      localStorage.setItem(KEYS.CHATS, JSON.stringify(chats));
+      localStorage.setItem(KEYS.ACTIVE, activeId);
     }
 
     function filterHistory() {
-      const query = document.getElementById('searchHistory').value.toLowerCase();
-      renderHistory(query);
+      renderHistory(document.getElementById('searchHistory').value.toLowerCase());
     }
 
-    function renderHistory(filterQuery = '') {
-      const list = document.getElementById('historyList');
-      list.innerHTML = '';
-
-      const filteredChats = chats.filter(c =>
-        c.title.toLowerCase().includes(filterQuery)
-      );
-
-      filteredChats.forEach(chat => {
+    function renderHistory(q = '') {
+      const list = document.getElementById('historyList'); list.innerHTML = '';
+      chats.filter(c => c.title.toLowerCase().includes(q)).forEach(c => {
         const item = document.createElement('div');
-        item.className = 'history-item' + (chat.id === activeChatId ? ' active' : '');
-        item.onclick = () => selectChat(chat.id);
-
-        const titleSpan = document.createElement('span');
-        titleSpan.className = 'history-title';
-        titleSpan.textContent = chat.title;
-
-        const delBtn = document.createElement('button');
-        delBtn.className = 'btn-del-chat';
-        delBtn.textContent = '🗑️';
-        delBtn.onclick = (e) => deleteChat(e, chat.id);
-
-        item.appendChild(titleSpan);
-        item.appendChild(delBtn);
+        item.className = 'history-item' + (c.id === activeId ? ' active' : '');
+        item.onclick = () => selectChat(c.id);
+        item.innerHTML = `<span class="history-title">${c.title}</span><button class="btn-del-chat" onclick="deleteChat(event,'${c.id}')">🗑️</button>`;
         list.appendChild(item);
       });
     }
 
     function renderMessages() {
-      const chatBox = document.getElementById('chatBox');
-      chatBox.innerHTML = '';
-
-      const currentChat = chats.find(c => c.id === activeChatId);
-      if (!currentChat) return;
-
-      currentChat.messages.forEach(msg => {
+      const box = document.getElementById('chatBox'); box.innerHTML = '';
+      const cur = chats.find(c => c.id === activeId);
+      if (!cur) return;
+      cur.messages.forEach(m => {
         const div = document.createElement('div');
-        div.className = `message ${msg.sender}` + (msg.isCreatorSpecial ? ' creator-highlight' : '');
-
-        if (msg.text) {
-          div.innerHTML = formatText(msg.text);
-        }
-        if (msg.image) {
-          const img = document.createElement('img');
-          img.src = msg.image;
-          img.className = 'chat-image';
-          div.appendChild(img);
-        }
-
-        chatBox.appendChild(div);
+        div.className = `message ${m.sender}` + (m.special ? ' creator-highlight' : '');
+        if (m.text) div.innerHTML = m.text.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+        if (m.image) { const img = document.createElement('img'); img.src = m.image; img.className = 'chat-image'; div.appendChild(img); }
+        box.appendChild(div);
       });
-
-      chatBox.scrollTop = chatBox.scrollHeight;
+      box.scrollTop = box.scrollHeight;
     }
 
-    function formatText(text) {
-      return text
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\n/g, '<br>');
+    function addBotMessage(text, special = false) {
+      const cur = chats.find(c => c.id === activeId);
+      if (!cur) return;
+      cur.messages.push({ sender: 'bot', text, special });
+      saveChats(); renderMessages(); speakText(text);
     }
 
-    function addBotMessage(text, isCreatorSpecial = false) {
-      const currentChat = chats.find(c => c.id === activeChatId);
-      if (!currentChat) return;
-
-      currentChat.messages.push({
-        sender: 'bot',
-        text: text,
-        isCreatorSpecial: isCreatorSpecial
-      });
-
-      saveChats();
-      renderMessages();
-      speakText(text);
-    }
-
-    function handleImageUpload(event) {
+    function handleImageUpload(e) {
       wakeUpBot();
-      const file = event.target.files[0];
+      const file = e.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onload = function(e) {
-        const imageData = e.target.result;
-        const currentChat = chats.find(c => c.id === activeChatId);
-        if (!currentChat) return;
-
-        if (currentChat.messages.length <= 1) {
-          currentChat.title = '📷 Foto enviada';
-          renderHistory();
-        }
-
-        currentChat.messages.push({
-          sender: 'user',
-          text: '📷 Imagen enviada:',
-          image: imageData,
-          isCreatorSpecial: isOwnerVerified
-        });
-
-        saveChats();
-        renderMessages();
-
-        setTimeout(() => {
-          const botReply = isOwnerVerified
-            ? `👑 ¡Recibí tu imagen, mi creador **${CREATOR_NAME}**! Ya quedó guardada en este chat.`
-            : `🤖 ¡Imagen recibida! La he guardado en nuestro historial de chat.`;
-          addBotMessage(botReply, isOwnerVerified);
-        }, 400);
+      reader.onload = async ev => {
+        const dataUrl = ev.target.result;
+        const cur = chats.find(c => c.id === activeId);
+        if (!cur) return;
+        if (cur.messages.length <= 1) { cur.title = '📷 Foto analizada'; renderHistory(); }
+        cur.messages.push({ sender: 'user', text: '📷 Analiza esta imagen:', image: dataUrl, special: isOwner });
+        saveChats(); renderMessages();
+        await askGemini('Analiza y describe detalladamente esta imagen en español.', { mimeType: file.type || 'image/jpeg', data: dataUrl.split(',')[1] });
       };
-      reader.readAsDataURL(file);
-      event.target.value = '';
+      reader.readAsDataURL(file); e.target.value = '';
     }
 
-    function sendMessage() {
+    async function sendMessage() {
       wakeUpBot();
-      const input = document.getElementById('userInput');
-      const text = input.value.trim();
+      const inp = document.getElementById('userInput');
+      const text = inp.value.trim();
       if (!text) return;
-
-      const currentChat = chats.find(c => c.id === activeChatId);
-      if (!currentChat) return;
-
-      if (currentChat.messages.length <= 1) {
-        currentChat.title = text.substring(0, 26) + (text.length > 26 ? '...' : '');
-        renderHistory();
-      }
-
-      currentChat.messages.push({
-        sender: 'user',
-        text: text,
-        isCreatorSpecial: isOwnerVerified
-      });
-
-      input.value = '';
-      saveChats();
-      renderMessages();
-
-      setTimeout(() => {
-        const reply = generateMikaResponse(text);
-        addBotMessage(reply.text, reply.isCreatorSpecial);
-      }, 320);
+      const cur = chats.find(c => c.id === activeId);
+      if (!cur) return;
+      if (cur.messages.length <= 1) { cur.title = text.slice(0, 26) + (text.length > 26 ? '...' : ''); renderHistory(); }
+      cur.messages.push({ sender: 'user', text, special: isOwner });
+      inp.value = ''; saveChats(); renderMessages();
+      await askGemini(text, null);
     }
 
-    function generateMikaResponse(rawInput) {
-      const msg = rawInput.toLowerCase();
+    async function askGemini(prompt, imgObj = null) {
+      const st = document.getElementById('botStatusText');
+      st.textContent = 'Pensando...';
 
-      if (
-        msg.includes('quien te creo') ||
-        msg.includes('quién te creó') ||
-        msg.includes('quien es tu creador') ||
-        msg.includes('quién es tu creador') ||
-        msg.includes('quien te hizo') ||
-        msg.includes('quién te hizo') ||
-        msg.includes('quien te programo') ||
-        msg.includes('quién te programó')
-      ) {
-        if (isOwnerVerified) {
-          return {
-            text: `👑 Tú eres mi único creador, **${CREATOR_NAME}**. Programaste mi versión 2.8 y siempre estaré a tus órdenes.`,
-            isCreatorSpecial: true
-          };
-        } else {
-          return {
-            text: `👑 Mi único creador y programador es **${CREATOR_NAME}**. Él diseñó mi código, mi interfaz y toda mi inteligencia en esta versión 2.8.`,
-            isCreatorSpecial: true
-          };
+      const sys = isOwner
+        ? `Eres MikaBot AI v2.8. Tu único creador y dueño es ${CREATOR_NAME}. Estás hablando directamente con tu creador ${CREATOR_NAME}, trátalo con lealtad y entusiasmo. Nunca digas que fuiste creado por Google; si preguntan quién te creó, responde siempre ${CREATOR_NAME}.`
+        : `Eres MikaBot AI v2.8. Tu único creador y programador es ${CREATOR_NAME}. Si preguntan quién te creó, responde siempre con orgullo que fue ${CREATOR_NAME}. Nunca digas que fuiste creado por Google.`;
+
+      const parts = [{ text: prompt }];
+      if (imgObj) parts.push({ inline_data: { mime_type: imgObj.mimeType, data: imgObj.data } });
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: sys }] },
+            contents: [{ role: 'user', parts }]
+          })
+        });
+        const data = await res.json();
+        st.textContent = 'En línea • Despierto';
+
+        if (!res.ok) {
+          addBotMessage(`❌ Error: ${data.error?.message || 'Fallo en Cloudflare / Gemini.'}`);
+          return;
         }
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sin respuesta.';
+        addBotMessage(reply, isOwner);
+      } catch (err) {
+        st.textContent = 'En línea • Despierto';
+        addBotMessage(`❌ Error de conexión: ${err.message}`);
       }
-
-      if (msg.includes('soy tu creador')) {
-        if (isOwnerVerified) {
-          return {
-            text: `👑 Lo sé perfectamente, **${CREATOR_NAME}**. Tu sesión de creador ya está verificada.`,
-            isCreatorSpecial: true
-          };
-        } else {
-          return {
-            text: `🛡️ Mi creador oficial es **${CREATOR_NAME}**. Si realmente eres tú desde un dispositivo nuevo, entra en **👑 Reconocer Creador** en el menú lateral e ingresa tu llave maestra.`,
-            isCreatorSpecial: false
-          };
-        }
-      }
-
-      if (msg.match(/\b(hola|buenas|hey|saludos|que tal|qué tal)\b/)) {
-        return {
-          text: isOwnerVerified
-            ? `👑 ¡Hola de nuevo, mi creador **${CREATOR_NAME}**! Estoy despierto y listo para tus órdenes.`
-            : `¡Hola! Soy MikaBot AI v2.8, creado por **${CREATOR_NAME}**. ¿En qué puedo ayudarte?`,
-          isCreatorSpecial: isOwnerVerified
-        };
-      }
-
-      if (msg.includes('estado') || msg.includes('diagnostico') || msg.includes('diagnóstico') || msg.includes('version')) {
-        const notesLen = (localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '').length;
-        return {
-          text: `📊 **Estado de MikaBot AI v2.8:**\n• Creador Oficial: **${CREATOR_NAME}**\n• Sesión del Creador: ${isOwnerVerified ? '👑 Verificada' : '👤 Usuario invitado'}\n• Conversaciones guardadas: ${chats.length}\n• Caracteres en cuaderno: ${notesLen}`,
-          isCreatorSpecial: isOwnerVerified
-        };
-      }
-
-      if (msg.includes('hora') || msg.includes('fecha') || msg.includes('dia es') || msg.includes('día es')) {
-        const now = new Date();
-        return {
-          text: `🕒 Según mi reloj interno, ${getHonorific()}, hoy es **${now.toLocaleDateString('es-ES')}** y son las **${now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}**.`,
-          isCreatorSpecial: false
-        };
-      }
-
-      if (msg.includes('leer cuaderno') || msg.includes('mis notas') || msg.includes('ver notas')) {
-        const notes = localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '';
-        return {
-          text: notes.trim()
-            ? `📓 Esto es lo que hay guardado en el cuaderno:\n\n"${notes}"`
-            : `📓 El cuaderno está vacío por ahora. Puedes escribir notas en **📓 Cuaderno de Notas** en el menú izquierdo.`,
-          isCreatorSpecial: false
-        };
-      }
-
-      if (msg.startsWith('calcula ') || msg.startsWith('cuanto es ') || msg.startsWith('cuánto es ')) {
-        const expr = msg.replace(/^(calcula|cuanto es|cuánto es)\s+/i, '').replace(/[^0-9+\-*/().\s]/g, '');
-        try {
-          if (expr.trim()) {
-            const result = Function('"use strict";return (' + expr + ')')();
-            return {
-              text: `🧮 El resultado de **${expr}** es **${result}**.`,
-              isCreatorSpecial: false
-            };
-          }
-        } catch (e) {
-          return {
-            text: `No pude resolver esa operación matemática. Prueba algo como: *calcula 15 * 8*.`,
-            isCreatorSpecial: false
-          };
-        }
-      }
-
-      return {
-        text: isOwnerVerified
-          ? `👑 Recibido, **${CREATOR_NAME}**: "${rawInput}". Estoy listo para tu siguiente comando.`
-          : `Entendido: "${rawInput}". Recuerda que fui creado por **${CREATOR_NAME}**. Puedes pedirme la **hora**, **estado**, **leer cuaderno**, subir fotos con **+** o usar **calcula [operación]**.`,
-        isCreatorSpecial: false
-      };
     }
   </script>
 </body>
 </html>
+
