@@ -113,9 +113,9 @@
             <li><strong>🧠 Memoria de Conversación:</strong> Ahora MikaBot recuerda lo que hablaron antes dentro del mismo chat.</li>
             <li><strong>🎤 Dictado por Micrófono:</strong> Habla directamente tocando el botón de micrófono junto a la barra de texto.</li>
             <li><strong>📷 Análisis de Fotos (+):</strong> Sube cualquier imagen con el botón <strong>+</strong> para que la analice y describa.</li>
-            <li><strong>📋 Botón Copiar:</strong> Copia fácilmente cualquier respuesta o código con un solo toque.</li>
+            <li><strong>🔊 Botón Escuchar y 📋 Copiar:</strong> Escucha cualquier mensaje en iPhone/Android o cópialo con un toque.</li>
             <li><strong>🎨 4 Colores de Chat:</strong> Personaliza el tema en <em>Configuración</em> entre Azul Normal, Verde, Rojo y Morado.</li>
-            <li><strong>🔊 Control de Voz:</strong> Enciende o apaga la voz y elige entre MikaBot Normal, Humano Hombre o Humano Mujer.</li>
+            <li><strong>🗣️ Control de Voz:</strong> Enciende o apaga la voz y elige entre MikaBot Normal, Humano Hombre o Humano Mujer.</li>
             <li><strong>😴 Animación Inteligente:</strong> Parpadeo natural y modo dormido automático tras 1 minuto sin actividad.</li>
             <li><strong>👑 Reconocimiento de Creador:</strong> Sistema de seguridad privado y reconocimiento oficial de su creador.</li>
           </ul>
@@ -153,12 +153,10 @@
         <div class="cfg-section">
           <strong>👑 Acceso de Creador</strong>
           <input type="password" id="creatorKeyInput" placeholder="Ingresa la clave secreta" />
-          <button class="btn-save" onclick="verifyCreator()">Activar Modo Creador</button>
-        </div>
   <script>
     const CREATOR_NAME = 'MikaCraft';
     const MASTER_KEY = 'mika111.';
-    const KEYS = { CHATS: 'mika_chats_28', ACTIVE: 'mika_act_28', NOTE: 'mika_note_28', OWNER: 'mika_own_28', THEME: 'mika_thm_28', VOICE_ON: 'mika_von_28', VOICE_TYPE: 'mika_vtp_28' };
+    const KEYS = { CHATS: 'mika_chats_29', ACTIVE: 'mika_act_29', NOTE: 'mika_note_29', OWNER: 'mika_own_29', THEME: 'mika_thm_29', VOICE_ON: 'mika_von_29', VOICE_TYPE: 'mika_vtp_29' };
 
     const THEMES = {
       azul: { top: '#1089e8', bot: '#063970', neon: '#22d3ee', user: '#0284c7' },
@@ -233,17 +231,19 @@
 
     function initVoices() {
       const load = () => { voices = speechSynthesis.getVoices(); };
-      load(); speechSynthesis.onvoiceschanged = load;
+      load();
+      if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = load;
     }
 
     function speakText(text) {
       if (!document.getElementById('voiceEnabled').checked || !('speechSynthesis' in window)) return;
       wakeUpBot(); speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text.replace(/[*_#👑🤖🛡️📓🔊📷❌🎨⚙️📋✅🎤🆕✨🧠]/g, ''));
+      const u = new SpeechSynthesisUtterance(text.replace(/[*_#👑🤖🛡️📓🔊📷❌🎨⚙️📋✅🎤🆕✨🧠🗣️😴]/g, ''));
+      u.lang = 'es-ES';
       const preset = document.getElementById('voicePreset').value;
       const esVoices = voices.filter(v => v.lang.toLowerCase().includes('es'));
 
-      if (esVoices[0]) u.voice = esVoices[0];
+      if (esVoices.length > 0) u.voice = esVoices[0];
 
       if (preset === 'hombre') {
         const male = esVoices.find(v => /pablo|jorge|diego|carlos|raul|male|hombre/i.test(v.name));
@@ -345,6 +345,15 @@
           div.appendChild(img);
         }
         if (m.sender === 'bot' && m.text) {
+          const btnRow = document.createElement('div');
+          btnRow.style.display = 'flex';
+          btnRow.style.gap = '6px';
+
+          const listenBtn = document.createElement('button');
+          listenBtn.className = 'btn-copy-msg';
+          listenBtn.textContent = '🔊 Escuchar';
+          listenBtn.onclick = () => speakText(m.text);
+
           const copyBtn = document.createElement('button');
           copyBtn.className = 'btn-copy-msg';
           copyBtn.textContent = '📋 Copiar';
@@ -353,7 +362,10 @@
             copyBtn.textContent = '✅ Copiado';
             setTimeout(() => { copyBtn.textContent = '📋 Copiar'; }, 1800);
           };
-          div.appendChild(copyBtn);
+
+          btnRow.appendChild(listenBtn);
+          btnRow.appendChild(copyBtn);
+          div.appendChild(btnRow);
         }
         box.appendChild(div);
       });
@@ -369,6 +381,10 @@
 
     function handleImageUpload(e) {
       wakeUpBot();
+      if ('speechSynthesis' in window) {
+        const unlock = new SpeechSynthesisUtterance('');
+        speechSynthesis.speak(unlock);
+      }
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -386,6 +402,10 @@
 
     async function sendMessage() {
       wakeUpBot();
+      if ('speechSynthesis' in window) {
+        const unlock = new SpeechSynthesisUtterance('');
+        speechSynthesis.speak(unlock);
+      }
       const inp = document.getElementById('userInput');
       const text = inp.value.trim();
       if (!text) return;
@@ -504,3 +524,4 @@
   </script>
 </body>
 </html>
+ 
