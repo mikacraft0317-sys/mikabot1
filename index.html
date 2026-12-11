@@ -52,13 +52,16 @@
     .btn-send { background: linear-gradient(135deg, #22d3ee, #0284c7); color: #041224; border: none; padding: 13px 22px; border-radius: 10px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
     .modal-overlay { position: fixed; inset: 0; background: rgba(3,10,22,0.78); display: none; align-items: center; justify-content: center; z-index: 60; }
     .modal-overlay.open { display: flex; }
-    .modal-card { background: var(--bg-sidebar); border: 1px solid #24344d; border-radius: 14px; width: 90%; max-width: 420px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-card { background: var(--bg-sidebar); border: 1px solid #24344d; border-radius: 14px; width: 92%; max-width: 420px; padding: 20px; display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
-    .modal-body { display: flex; flex-direction: column; gap: 10px; }
-    .modal-body textarea, .modal-body select, .modal-body input { width: 100%; background: #131f33; border: 1px solid #263959; color: #fff; padding: 10px; border-radius: 8px; }
+    .modal-body { display: flex; flex-direction: column; gap: 10px; font-size: 0.86rem; }
+    .modal-body textarea, .modal-body select, .modal-body input[type="password"] { width: 100%; background: #131f33; border: 1px solid #263959; color: #fff; padding: 10px; border-radius: 8px; }
     .modal-body textarea { height: 140px; }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .btn-theme { padding: 8px; border-radius: 8px; border: 1px solid #334155; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.8rem; }
     .btn-close { background: none; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer; }
     .btn-save { background: linear-gradient(90deg, #0ea5e9, #22d3ee); color: #041224; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .cfg-section { background: #111c2e; padding: 10px; border-radius: 8px; border: 1px solid #1e293b; display: flex; flex-direction: column; gap: 8px; }
     @media (max-width: 768px) { .sidebar { position: fixed; height: 100%; transform: translateX(-100%); } .sidebar.open { transform: translateX(0); } .mobile-menu-btn { display: block; } .message { max-width: 86%; } }
   </style>
 </head>
@@ -70,8 +73,7 @@
     <div class="history-list" id="historyList"></div>
     <div class="sidebar-tools">
       <button class="btn-side-tool" onclick="openModal('notebookModal')">📓 Cuaderno</button>
-      <button class="btn-side-tool" onclick="openModal('voiceModal')">🔊 Voz</button>
-      <button class="btn-side-tool" onclick="openModal('securityModal')">👑 Creador</button>
+      <button class="btn-side-tool" onclick="openModal('configModal')">⚙️ Configuración</button>
     </div>
   </aside>
 
@@ -96,12 +98,49 @@
   </main>
 
   <div class="modal-overlay" id="notebookModal"><div class="modal-card"><div class="modal-header"><h3>📓 Cuaderno</h3><button class="btn-close" onclick="closeModal('notebookModal')">✕</button></div><div class="modal-body"><textarea id="notebookText" placeholder="Tus notas..."></textarea><button class="btn-save" onclick="saveNotebook()">Guardar</button></div></div></div>
-  <div class="modal-overlay" id="voiceModal"><div class="modal-card"><div class="modal-header"><h3>🔊 Voz</h3><button class="btn-close" onclick="closeModal('voiceModal')">✕</button></div><div class="modal-body"><label><input type="checkbox" id="voiceEnabled" checked /> Activar voz</label><select id="voiceSelect"></select><label>Tono: <span id="pitchVal">1.1</span></label><input type="range" id="voicePitch" min="0.5" max="1.8" step="0.1" value="1.1" /><label>Velocidad: <span id="rateVal">1.0</span></label><input type="range" id="voiceRate" min="0.6" max="1.6" step="0.1" value="1.0" /><button class="btn-save" onclick="testVoice()">Probar</button></div></div></div>
-  <div class="modal-overlay" id="securityModal"><div class="modal-card"><div class="modal-header"><h3>👑 Acceso Creador</h3><button class="btn-close" onclick="closeModal('securityModal')">✕</button></div><div class="modal-body"><input type="password" id="creatorKeyInput" placeholder="Clave maestra (mika2026)" /><button class="btn-save" onclick="verifyCreator()">Confirmar</button></div></div></div>
+
+  <div class="modal-overlay" id="configModal">
+    <div class="modal-card">
+      <div class="modal-header"><h3>⚙️ Configuración</h3><button class="btn-close" onclick="closeModal('configModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="cfg-section">
+          <strong>🔊 Voz de MikaBot</strong>
+          <label><input type="checkbox" id="voiceEnabled" checked onchange="saveVoicePrefs()" /> Voz encendida</label>
+          <select id="voicePreset" onchange="saveVoicePrefs()">
+            <option value="mikabot">MikaBot Normal (Robot)</option>
+            <option value="hombre">Humano Hombre</option>
+            <option value="mujer">Humano Mujer</option>
+          </select>
+          <button class="btn-save" onclick="testVoice()">Probar Voz</button>
+        </div>
+        <div class="cfg-section">
+          <strong>🎨 Color del Chat</strong>
+          <div class="theme-grid">
+            <button class="btn-theme" style="background:#0284c7;" onclick="setTheme('azul')">🔵 Azul Normal</button>
+            <button class="btn-theme" style="background:#16a34a;" onclick="setTheme('verde')">🟢 Verde</button>
+            <button class="btn-theme" style="background:#dc2626;" onclick="setTheme('rojo')">🔴 Rojo</button>
+            <button class="btn-theme" style="background:#9333ea;" onclick="setTheme('morado')">🟣 Morado</button>
+          </div>
+        </div>
+        <div class="cfg-section">
+          <strong>👑 Acceso de Creador</strong>
+          <input type="password" id="creatorKeyInput" placeholder="Ingresa la clave secreta" />
+          <button class="btn-save" onclick="verifyCreator()">Activar Modo Creador</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <script>
     const CREATOR_NAME = 'MikaCraft';
-    const MASTER_KEY = 'mika2026';
-    const KEYS = { CHATS: 'mika_chats_28', ACTIVE: 'mika_act_28', NOTE: 'mika_note_28', OWNER: 'mika_own_28' };
+    const MASTER_KEY = 'mika111.';
+    const KEYS = { CHATS: 'mika_chats_28', ACTIVE: 'mika_act_28', NOTE: 'mika_note_28', OWNER: 'mika_own_28', THEME: 'mika_thm_28', VOICE_ON: 'mika_von_28', VOICE_TYPE: 'mika_vtp_28' };
+
+    const THEMES = {
+      azul: { top: '#1089e8', bot: '#063970', neon: '#22d3ee', user: '#0284c7' },
+      verde: { top: '#16a34a', bot: '#064e3b', neon: '#4ade80', user: '#15803d' },
+      rojo: { top: '#dc2626', bot: '#7f1d1d', neon: '#f87171', user: '#b91c1c' },
+      morado: { top: '#9333ea', bot: '#3b0764', neon: '#c084fc', user: '#7e22ce' }
+    };
 
     let chats = JSON.parse(localStorage.getItem(KEYS.CHATS)) || [];
     let activeId = localStorage.getItem(KEYS.ACTIVE) || null;
@@ -111,6 +150,12 @@
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('pillCreatorName').textContent = CREATOR_NAME;
       document.getElementById('notebookText').value = localStorage.getItem(KEYS.NOTE) || '';
+      
+      const savedVoiceOn = localStorage.getItem(KEYS.VOICE_ON);
+      document.getElementById('voiceEnabled').checked = savedVoiceOn === null ? true : savedVoiceOn === 'true';
+      document.getElementById('voicePreset').value = localStorage.getItem(KEYS.VOICE_TYPE) || 'mikabot';
+      
+      setTheme(localStorage.getItem(KEYS.THEME) || 'azul', false);
       initVoices(); updateCreatorUI(); resetSleepTimer();
 
       if (!chats.length) createNewChat();
@@ -122,9 +167,22 @@
       const inp = document.getElementById('userInput');
       inp.addEventListener('keypress', e => { wakeUpBot(); if (e.key === 'Enter') sendMessage(); });
       inp.addEventListener('input', wakeUpBot);
-      document.getElementById('voicePitch').oninput = e => document.getElementById('pitchVal').textContent = e.target.value;
-      document.getElementById('voiceRate').oninput = e => document.getElementById('rateVal').textContent = e.target.value;
     });
+
+    function setTheme(name, save = true) {
+      const t = THEMES[name] || THEMES.azul;
+      document.documentElement.style.setProperty('--bg-blue-top', t.top);
+      document.documentElement.style.setProperty('--bg-blue-bottom', t.bot);
+      document.documentElement.style.setProperty('--cyan-neon', t.neon);
+      document.documentElement.style.setProperty('--msg-user-bg', t.user);
+      if (save) localStorage.setItem(KEYS.THEME, name);
+    }
+
+    function saveVoicePrefs() {
+      localStorage.setItem(KEYS.VOICE_ON, document.getElementById('voiceEnabled').checked);
+      localStorage.setItem(KEYS.VOICE_TYPE, document.getElementById('voicePreset').value);
+      if (!document.getElementById('voiceEnabled').checked && 'speechSynthesis' in window) speechSynthesis.cancel();
+    }
 
     function resetSleepTimer() { clearTimeout(sleepTimer); sleepTimer = setTimeout(goToSleep, 60000); }
     function goToSleep() {
@@ -150,25 +208,30 @@
     }
 
     function initVoices() {
-      const load = () => {
-        voices = speechSynthesis.getVoices();
-        const sel = document.getElementById('voiceSelect'); sel.innerHTML = '';
-        const es = voices.filter(v => v.lang.toLowerCase().includes('es'));
-        (es.length ? es : voices).forEach(v => {
-          const opt = document.createElement('option'); opt.value = v.name; opt.textContent = `${v.name} (${v.lang})`; sel.appendChild(opt);
-        });
-      };
+      const load = () => { voices = speechSynthesis.getVoices(); };
       load(); speechSynthesis.onvoiceschanged = load;
     }
 
     function speakText(text) {
       if (!document.getElementById('voiceEnabled').checked || !('speechSynthesis' in window)) return;
       wakeUpBot(); speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text.replace(/[*_#👑🤖🛡️📓🔊📷❌]/g, ''));
-      const v = voices.find(x => x.name === document.getElementById('voiceSelect').value);
-      if (v) u.voice = v;
-      u.pitch = parseFloat(document.getElementById('voicePitch').value) || 1.1;
-      u.rate = parseFloat(document.getElementById('voiceRate').value) || 1.0;
+      const u = new SpeechSynthesisUtterance(text.replace(/[*_#👑🤖🛡️📓🔊📷❌🎨⚙️]/g, ''));
+      const preset = document.getElementById('voicePreset').value;
+      const esVoices = voices.filter(v => v.lang.toLowerCase().includes('es'));
+
+      if (preset === 'hombre') {
+        const male = esVoices.find(v => /pablo|jorge|diego|carlos|raul|male|hombre/i.test(v.name));
+        if (male) u.voice = male;
+        u.pitch = 0.85; u.rate = 1.0;
+      } else if (preset === 'mujer') {
+        const female = esVoices.find(v => /helena|sabina|laura|monica|paulina|female|mujer/i.test(v.name));
+        if (female) u.voice = female;
+        u.pitch = 1.25; u.rate = 1.02;
+      } else {
+        if (esVoices[0]) u.voice = esVoices[0];
+        u.pitch = 1.35; u.rate = 1.08;
+      }
+
       const av = document.getElementById('mikaAvatar');
       u.onstart = () => av.classList.add('talking');
       u.onend = u.onerror = () => { av.classList.remove('talking'); resetSleepTimer(); };
@@ -180,9 +243,10 @@
     function verifyCreator() {
       if (document.getElementById('creatorKeyInput').value.trim() === MASTER_KEY) {
         isOwner = true; localStorage.setItem(KEYS.OWNER, 'true');
-        updateCreatorUI(); closeModal('securityModal');
+        document.getElementById('creatorKeyInput').value = '';
+        updateCreatorUI(); closeModal('configModal');
         addBotMessage(`👑 ¡Bienvenido, **${CREATOR_NAME}**! Reconozco tu autoridad como mi único creador.`, true);
-      } else alert(`Clave incorrecta. Solo ${CREATOR_NAME} tiene acceso.`);
+      } else alert('Clave incorrecta.');
     }
 
     function updateCreatorUI() {
@@ -321,4 +385,3 @@
   </script>
 </body>
 </html>
-
