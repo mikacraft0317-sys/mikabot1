@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MikaBot AI v2.8</title>
+  <title>MikaBot AI v2.9</title>
   <style>
     :root { --bg-sidebar: #0d1626; --bg-blue-top: #1089e8; --bg-blue-bottom: #063970; --cyan-neon: #22d3ee; --visor-dark: #071324; --msg-bot-bg: rgba(7,25,52,0.78); --msg-user-bg: #0284c7; --creator-gold: #fbbf24; --text-white: #fff; --text-soft: #bae6fd; --border-sidebar: #1e293b; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -71,11 +71,12 @@
 </head>
 <body>
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand"><span>MikaBot AI v2.8</span><button class="btn-close" onclick="toggleSidebar()">✕</button></div>
+    <div class="sidebar-brand"><span>MikaBot AI v2.9</span><button class="btn-close" onclick="toggleSidebar()">✕</button></div>
     <button class="btn-side-primary" onclick="createNewChat()">+ Nuevo Chat</button>
     <input type="text" class="side-search" id="searchHistory" placeholder="Buscar chat..." oninput="filterHistory()" />
     <div class="history-list" id="historyList"></div>
     <div class="sidebar-tools">
+      <button class="btn-side-tool" onclick="openModal('updatesModal')">🆕 Actualizaciones</button>
       <button class="btn-side-tool" onclick="openModal('notebookModal')">📓 Cuaderno</button>
       <button class="btn-side-tool" onclick="openModal('configModal')">⚙️ Configuración</button>
     </div>
@@ -101,6 +102,28 @@
       <button class="btn-send" onclick="sendMessage()">Enviar</button>
     </footer>
   </main>
+
+  <div class="modal-overlay" id="updatesModal">
+    <div class="modal-card">
+      <div class="modal-header"><h3>🆕 Novedades de MikaBot AI v2.9</h3><button class="btn-close" onclick="closeModal('updatesModal')">✕</button></div>
+      <div class="modal-body" style="line-height: 1.55; color: #e2e8f0;">
+        <div class="cfg-section">
+          <strong style="color: var(--cyan-neon);">✨ Todo lo nuevo en la versión 2.9:</strong>
+          <ul style="padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.83rem;">
+            <li><strong>🧠 Memoria de Conversación:</strong> Ahora MikaBot recuerda lo que hablaron antes dentro del mismo chat.</li>
+            <li><strong>🎤 Dictado por Micrófono:</strong> Habla directamente tocando el botón de micrófono junto a la barra de texto.</li>
+            <li><strong>📷 Análisis de Fotos (+):</strong> Sube cualquier imagen con el botón <strong>+</strong> para que la analice y describa.</li>
+            <li><strong>📋 Botón Copiar:</strong> Copia fácilmente cualquier respuesta o código con un solo toque.</li>
+            <li><strong>🎨 4 Colores de Chat:</strong> Personaliza el tema en <em>Configuración</em> entre Azul Normal, Verde, Rojo y Morado.</li>
+            <li><strong>🔊 Control de Voz:</strong> Enciende o apaga la voz y elige entre MikaBot Normal, Humano Hombre o Humano Mujer.</li>
+            <li><strong>😴 Animación Inteligente:</strong> Parpadeo natural y modo dormido automático tras 1 minuto sin actividad.</li>
+            <li><strong>👑 Reconocimiento de Creador:</strong> Sistema de seguridad privado y reconocimiento oficial de su creador.</li>
+          </ul>
+        </div>
+        <button class="btn-save" onclick="closeModal('updatesModal')">¡Genial!</button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-overlay" id="notebookModal"><div class="modal-card"><div class="modal-header"><h3>📓 Cuaderno</h3><button class="btn-close" onclick="closeModal('notebookModal')">✕</button></div><div class="modal-body"><textarea id="notebookText" placeholder="Tus notas..."></textarea><button class="btn-save" onclick="saveNotebook()">Guardar</button></div></div></div>
 
@@ -132,9 +155,6 @@
           <input type="password" id="creatorKeyInput" placeholder="Ingresa la clave secreta" />
           <button class="btn-save" onclick="verifyCreator()">Activar Modo Creador</button>
         </div>
-      </div>
-    </div>
-  </div>
   <script>
     const CREATOR_NAME = 'MikaCraft';
     const MASTER_KEY = 'mika111.';
@@ -219,7 +239,7 @@
     function speakText(text) {
       if (!document.getElementById('voiceEnabled').checked || !('speechSynthesis' in window)) return;
       wakeUpBot(); speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text.replace(/[*_#👑🤖🛡️📓🔊📷❌🎨⚙️📋✅🎤]/g, ''));
+      const u = new SpeechSynthesisUtterance(text.replace(/[*_#👑🤖🛡️📓🔊📷❌🎨⚙️📋✅🎤🆕✨🧠]/g, ''));
       const preset = document.getElementById('voicePreset').value;
       const esVoices = voices.filter(v => v.lang.toLowerCase().includes('es'));
 
@@ -432,8 +452,8 @@
       st.textContent = 'Pensando...';
 
       const sys = isOwner
-        ? `Eres MikaBot AI v2.8. Tu único creador y dueño es ${CREATOR_NAME}. Estás hablando directamente con tu creador ${CREATOR_NAME}, trátalo con lealtad y entusiasmo. Nunca digas que fuiste creado por Google.`
-        : `Eres MikaBot AI v2.8, un asistente inteligente. Responde de forma natural, clara y sin mencionar quién te creó en tus respuestas normales. ÚNICAMENTE si el usuario pregunta explícitamente quién te creó, quién te programó, quién es tu dueño o quién es tu creador, responde que tu creador es ${CREATOR_NAME}. Nunca digas que fuiste creado por Google.`;
+        ? `Eres MikaBot AI v2.9. Tu único creador y dueño es ${CREATOR_NAME}. Estás hablando directamente con tu creador ${CREATOR_NAME}, trátalo con lealtad y entusiasmo. Nunca digas que fuiste creado por Google.`
+        : `Eres MikaBot AI v2.9, un asistente inteligente. Responde de forma natural, clara y sin mencionar quién te creó en tus respuestas normales. ÚNICAMENTE si el usuario pregunta explícitamente quién te creó, quién te programó, quién es tu dueño o quién es tu creador, responde que tu creador es ${CREATOR_NAME}. Nunca digas que fuiste creado por Google.`;
 
       const cur = chats.find(c => c.id === activeId);
       const historyContents = [];
@@ -484,5 +504,3 @@
   </script>
 </body>
 </html>
-
-  
