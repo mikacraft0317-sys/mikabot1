@@ -34,7 +34,7 @@
       overflow: hidden;
     }
 
-    /* Barra Lateral Izquierda Oscura (Estilo de la foto) */
+    /* Barra Lateral Izquierda Oscura */
     .sidebar {
       width: 240px;
       background-color: var(--bg-sidebar);
@@ -192,7 +192,7 @@
       cursor: pointer;
     }
 
-    /* Marco Celeste y Visor Oscuro del Robot (Exacto a la foto) */
+    /* Marco Celeste y Visor Oscuro del Robot */
     .mika-avatar-frame {
       width: 82px;
       height: 64px;
@@ -372,7 +372,16 @@
       box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
     }
 
-    /* Barra de Entrada Inferior */
+    .chat-image {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      margin-top: 6px;
+      display: block;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    /* Barra de Entrada Inferior con Botón + */
     .input-area {
       padding: 14px 24px 18px;
       display: flex;
@@ -381,7 +390,30 @@
       background: linear-gradient(180deg, transparent, rgba(5, 22, 48, 0.7));
     }
 
-    .input-area input {
+    .btn-attach {
+      background-color: rgba(7, 19, 36, 0.85);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: var(--cyan-neon);
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .btn-attach:hover {
+      background-color: rgba(34, 211, 238, 0.15);
+      border-color: var(--cyan-neon);
+      transform: scale(1.05);
+    }
+
+    .input-area input[type="text"] {
       flex: 1;
       background-color: rgba(7, 19, 36, 0.85);
       border: 1px solid rgba(34, 211, 238, 0.4);
@@ -392,11 +424,11 @@
       outline: none;
     }
 
-    .input-area input::placeholder {
+    .input-area input[type="text"]::placeholder {
       color: #94a3b8;
     }
 
-    .input-area input:focus {
+    .input-area input[type="text"]:focus {
       border-color: var(--cyan-neon);
       box-shadow: 0 0 10px rgba(34, 211, 238, 0.3);
     }
@@ -410,6 +442,7 @@
       font-weight: 700;
       font-size: 0.92rem;
       cursor: pointer;
+      flex-shrink: 0;
       transition: transform 0.15s, filter 0.2s;
     }
 
@@ -554,7 +587,9 @@
     <section class="chat-box" id="chatBox"></section>
 
     <footer class="input-area">
-      <input type="text" id="userInput" placeholder="Escribe un mensaje a MikaBot..." autocomplete="off" />
+      <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)" />
+      <button class="btn-attach" onclick="document.getElementById('imageInput').click()" title="Subir foto">+</button>
+      <input type="text" id="userInput" placeholder="Escribe un mensaje o sube una foto..." autocomplete="off" />
       <button class="btn-send" onclick="sendMessage()">Enviar</button>
     </footer>
   </main>
@@ -755,7 +790,7 @@
 
       wakeUpBot();
       speechSynthesis.cancel();
-      const cleanText = text.replace(/[*_#👑🤖🛡️📓🔊]/g, '');
+      const cleanText = text.replace(/[*_#👑🤖🛡️📓🔊📷]/g, '');
       const utterance = new SpeechSynthesisUtterance(cleanText);
 
       const selectedName = document.getElementById('voiceSelect').value;
@@ -908,7 +943,17 @@
       currentChat.messages.forEach(msg => {
         const div = document.createElement('div');
         div.className = `message ${msg.sender}` + (msg.isCreatorSpecial ? ' creator-highlight' : '');
-        div.innerHTML = formatText(msg.text);
+
+        if (msg.text) {
+          div.innerHTML = formatText(msg.text);
+        }
+        if (msg.image) {
+          const img = document.createElement('img');
+          img.src = msg.image;
+          img.className = 'chat-image';
+          div.appendChild(img);
+        }
+
         chatBox.appendChild(div);
       });
 
@@ -936,6 +981,44 @@
       saveChats();
       renderMessages();
       speakText(text);
+    }
+
+    // Subir y mostrar fotos desde el botón "+"
+    function handleImageUpload(event) {
+      wakeUpBot();
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const imageData = e.target.result;
+        const currentChat = chats.find(c => c.id === activeChatId);
+        if (!currentChat) return;
+
+        if (currentChat.messages.length <= 1) {
+          currentChat.title = '📷 Foto enviada';
+          renderHistory();
+        }
+
+        currentChat.messages.push({
+          sender: 'user',
+          text: '📷 Imagen enviada:',
+          image: imageData,
+          isCreatorSpecial: isOwnerVerified
+        });
+
+        saveChats();
+        renderMessages();
+
+        setTimeout(() => {
+          const botReply = isOwnerVerified
+            ? `👑 ¡Recibí tu imagen, mi creador **${CREATOR_NAME}**! Ya quedó guardada en este chat.`
+            : `🤖 ¡Imagen recibida! La he guardado en nuestro historial de chat.`;
+          addBotMessage(botReply, isOwnerVerified);
+        }, 400);
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
     }
 
     // Procesamiento de Mensajes y Cerebro Local
@@ -1053,30 +1136,3 @@
       // Calculadora matemática rápida
       if (msg.startsWith('calcula ') || msg.startsWith('cuanto es ') || msg.startsWith('cuánto es ')) {
         const expr = msg.replace(/^(calcula|cuanto es|cuánto es)\s+/i, '').replace(/[^0-9+\-*/().\s]/g, '');
-        try {
-          if (expr.trim()) {
-            const result = Function('"use strict";return (' + expr + ')')();
-            return {
-              text: `🧮 El resultado de **${expr}** es **${result}**.`,
-              isCreatorSpecial: false
-            };
-          }
-        } catch (e) {
-          return {
-            text: `No pude resolver esa operación matemática. Prueba algo como: *calcula 15 * 8*.`,
-            isCreatorSpecial: false
-          };
-        }
-      }
-
-      // Respuesta general adaptada
-      return {
-        text: isOwnerVerified
-          ? `👑 Recibido, **${CREATOR_NAME}**: "${rawInput}". Estoy listo para tu siguiente comando.`
-          : `Entendido: "${rawInput}". Recuerda que fui creado por **${CREATOR_NAME}**. Puedes pedirme la **hora**, **estado**, **leer cuaderno** o usar **calcula [operación]**.`,
-        isCreatorSpecial: false
-      };
-    }
-  </script>
-</body>
-</html>
